@@ -21,7 +21,7 @@ comment on column public.profiles.sichtbar is
 
 -- updated_at automatisch setzen
 create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;
@@ -34,11 +34,12 @@ create trigger profiles_updated_at
 
 -- Beim Registrieren automatisch ein leeres, unsichtbares Profil anlegen
 create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.profiles (id) values (new.id) on conflict (id) do nothing;
   return new;
 end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -51,23 +52,23 @@ alter table public.profiles enable row level security;
 drop policy if exists "Profile lesen" on public.profiles;
 create policy "Profile lesen" on public.profiles
   for select to authenticated
-  using (sichtbar or id = auth.uid());
+  using (sichtbar or id = (select auth.uid()));
 
 drop policy if exists "Eigenes Profil anlegen" on public.profiles;
 create policy "Eigenes Profil anlegen" on public.profiles
   for insert to authenticated
-  with check (id = auth.uid());
+  with check (id = (select auth.uid()));
 
 drop policy if exists "Eigenes Profil ändern" on public.profiles;
 create policy "Eigenes Profil ändern" on public.profiles
   for update to authenticated
-  using (id = auth.uid())
-  with check (id = auth.uid());
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
 
 drop policy if exists "Eigenes Profil löschen" on public.profiles;
 create policy "Eigenes Profil löschen" on public.profiles
   for delete to authenticated
-  using (id = auth.uid());
+  using (id = (select auth.uid()));
 
 -- Nicht angemeldete Besucher sehen keine Profile.
 revoke all on public.profiles from anon;

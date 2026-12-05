@@ -4,6 +4,6 @@
    über die Zugriffsregeln in supabase/schema.sql.
    NIEMALS den "service_role"-Schlüssel hier eintragen. */
 window.NETCOOK_CONFIG = {
-  supabaseUrl: '',      // z.B. 'https://abcdefgh.supabase.co'
-  supabaseAnonKey: ''   // beginnt meist mit 'eyJ...' oder 'sb_publishable_...'
+  supabaseUrl: 'https://anabjpkufocpzodkmawc.supabase.co',
+  supabaseAnonKey: 'sb_publishable_LDA4HZOBfNXfeuetxyA8WA_All-cwUN'
 };
