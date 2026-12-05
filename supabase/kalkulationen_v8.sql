@@ -1,0 +1,5 @@
+-- NETCOOK · Version 8: Kalkulationen (eingespielt als Migration kalkulationen)
+-- Private Tabelle: jede Zeile gehört genau einem Nutzer, RLS erlaubt nur dem Besitzer Zugriff.
+-- zutaten: [{n: Name, m: Menge, e: g|kg|ml|l|Stk, p: Netto-Preis pro kg/l/Stk, a: Ausbeute %}]
+-- allergene: Buchstaben A–R (österreichische Kennzeichnung der 14 EU-Hauptallergene)
+-- Wird beim Löschen des Kontos über "on delete cascade" mit entfernt.
