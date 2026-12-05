@@ -35,8 +35,11 @@ body{background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 var(--sans
 .head{background:var(--paper);border-bottom:0;padding:1.1rem 1.375rem .5rem}
 .head .mark{font-family:var(--serif);font-weight:600;font-size:1.5rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
 .head .mark img{width:30px;height:30px;display:block}
-.startSiegel{float:right;width:120px;height:120px;margin:-.4rem -.4rem .4rem 1rem;shape-outside:circle(50%)}
-@media (max-width:420px){.startSiegel{width:92px;height:92px}}
+.startMarke{display:flex;align-items:center;gap:1rem;margin:.4rem 0 1rem}
+.startMarke img{width:104px;height:104px;flex-shrink:0}
+.markeName{font-family:var(--serif);font-weight:600;font-size:2.6rem;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.markeSlogan{margin:.45rem 0 0;font-family:var(--sans);font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);line-height:1.35}
+@media (max-width:380px){.startMarke img{width:84px;height:84px}.markeName{font-size:2.1rem}}
 .tool{min-width:44px;min-height:44px;width:44px;height:44px;border:1px solid var(--line2);background:transparent;
   border-radius:50%;font-size:.95rem;font-weight:600;color:var(--ink)}
 

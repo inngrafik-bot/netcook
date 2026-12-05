@@ -3,7 +3,7 @@
    - HTML: zuerst Netz, sonst Cache (damit Updates sofort ankommen)
    - Eigene statische Dateien: Cache, im Hintergrund aktualisieren
    - Supabase und andere fremde Adressen: nie cachen (Daten und Anmeldung immer frisch) */
-const VERSION = 'netcook-2026-12-05-f';
+const VERSION = 'netcook-2026-12-05-g';
 const HUELLE = [
   './', './index.html', './impressum.html', './datenschutz.html', './manifest.json',
   './css/theme-b.css', './css/rechtliches.css',
