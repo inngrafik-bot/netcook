@@ -72,3 +72,15 @@ create policy "Eigenes Profil löschen" on public.profiles
 
 -- Nicht angemeldete Besucher sehen keine Profile.
 revoke all on public.profiles from anon;
+
+-- Version 2: Rollen Koch/Lieferant, Land, Kontakt, Lieferantenangaben
+alter table public.profiles
+  add column if not exists rolle text not null default 'koch' check (rolle in ('koch','lieferant')),
+  add column if not exists land text not null default 'AT' check (land in ('AT','DE','CH')),
+  add column if not exists whatsapp text not null default '' check (whatsapp = '' or whatsapp ~ '^\+[1-9][0-9]{7,14}$'),
+  add column if not exists website text not null default '' check (website = '' or (website ~ '^https://' and char_length(website) <= 200)),
+  add column if not exists liefergebiet text not null default '' check (char_length(liefergebiet) <= 160),
+  add column if not exists sortiment text not null default '' check (char_length(sortiment) <= 300),
+  add column if not exists zertifikate text[] not null default '{}' check (cardinality(zertifikate) <= 10);
+
+create index if not exists profiles_sichtbar_rolle_idx on public.profiles (rolle, updated_at desc) where sichtbar;

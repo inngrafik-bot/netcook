@@ -44,7 +44,7 @@
   var section = document.getElementById('v-netz');
   if (section && section.children[1]) section.insertBefore(acct, section.children[1]);
   var intro = section ? section.querySelector('.subT') : null;
-  if (intro) intro.textContent = 'Profiköche finden und sich vernetzen. Für das Netzwerk brauchst du ein kostenloses Konto.';
+  if (intro) intro.textContent = 'Köche und Lieferanten im DACH-Raum finden und direkt kontaktieren. Dafür brauchst du ein kostenloses Konto.';
 
   function renderKonto() {
     clear(acct);
@@ -61,24 +61,74 @@
       return;
     }
 
-    acct.appendChild(el('p', { class: 'subT', text: 'Angemeldet als ' + (session.user.email || '') }));
     var p = myProfile || {};
-    acct.appendChild(field('Name', 'nkName', p.name, { max: 80, ph: 'Vor- und Nachname' }));
-    acct.appendChild(field('Betrieb', 'nkBetrieb', p.betrieb, { max: 120, ph: 'z.B. Gasthaus zur Post' }));
-    acct.appendChild(field('Position', 'nkPos', p.position, { max: 80, ph: 'z.B. Sous-Chef' }));
-    acct.appendChild(field('Ort', 'nkOrt', p.ort, { max: 80, ph: 'z.B. Graz' }));
-    acct.appendChild(field('Küche / Spezialgebiet', 'nkKueche', p.kueche, { max: 120, ph: 'z.B. Fermentation, Wild' }));
-    acct.appendChild(field('Stichwörter (mit Komma trennen)', 'nkTags', (p.tags || []).join(', '), { max: 300 }));
-    acct.appendChild(field('Über mich', 'nkBio', p.bio, { area: true, max: 600 }));
+    if (!editing && (p.name || p.betrieb)) {
+      acct.appendChild(el('p', { class: 'subT', text: (p.rolle === 'lieferant' ? (p.betrieb || p.name) : p.name) + ' · ' +
+        (p.rolle === 'lieferant' ? 'Lieferant' : 'Koch / Köchin') + ' · ' + (p.sichtbar ? 'im Netzwerk sichtbar' : 'nicht sichtbar') }));
+      acct.appendChild(el('button', { class: 'action', style: 'width:auto;padding:0 1.4rem', text: 'Profil bearbeiten', onclick: function () { editing = true; renderKonto(); } }));
+      return;
+    }
+    acct.appendChild(el('p', { class: 'subT', text: 'Angemeldet als ' + (session.user.email || '') }));
+    var rolle = formRolle || p.rolle || 'koch';
+    var lief = rolle === 'lieferant';
 
-    var chk = el('input', { type: 'checkbox', id: 'nkSicht', style: 'width:28px;height:28px' });
-    chk.checked = !!p.sichtbar;
-    acct.appendChild(el('label', { for: 'nkSicht', style: 'display:flex;gap:12px;align-items:center;font-size:19px;margin:6px 0 4px' },
-      [chk, 'Profil im Netzwerk sichtbar machen']));
-    acct.appendChild(el('p', { class: 'subT', style: 'font-size:16px', text: 'Sichtbar nur für angemeldete Nutzer. Deine E-Mail wird nie angezeigt.' }));
+    // Rolle wählen
+    var rg = el('div', { class: 'ntabs', role: 'radiogroup', 'aria-label': 'Ich bin', style: 'grid-template-columns:repeat(2,minmax(0,1fr));margin:.25rem 0 1rem' });
+    [['koch', 'Koch / Köchin'], ['lieferant', 'Lieferant']].forEach(function (o) {
+      rg.appendChild(el('button', { role: 'radio', 'aria-checked': String(rolle === o[0]), 'aria-selected': String(rolle === o[0]), text: o[1],
+        onclick: function () { keepInputs(); formRolle = o[0]; renderKonto(); } }));
+    });
+    acct.appendChild(el('div', { style: 'font-size:.82rem;font-weight:600;color:var(--soft)', text: 'Ich bin' }));
+    acct.appendChild(rg);
+
+    acct.appendChild(field(lief ? 'Ansprechperson' : 'Name', 'nkName', pick('nkName', p.name), { max: 80, ph: 'Vor- und Nachname' }));
+    acct.appendChild(field(lief ? 'Firma / Betrieb' : 'Betrieb', 'nkBetrieb', pick('nkBetrieb', p.betrieb), { max: 120, ph: lief ? 'z.B. Gärtnerei Wachau' : 'z.B. Gasthaus zur Post' }));
+    if (!lief) acct.appendChild(field('Position', 'nkPos', pick('nkPos', p.position), { max: 80, ph: 'z.B. Sous-Chef' }));
+    acct.appendChild(field('Ort', 'nkOrt', pick('nkOrt', p.ort), { max: 80, ph: 'z.B. Graz' }));
+
+    var land = el('select', { id: 'nkLand', style: 'width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper2);font:inherit' });
+    [['AT', 'Österreich'], ['DE', 'Deutschland'], ['CH', 'Schweiz']].forEach(function (o) {
+      var opt = el('option', { value: o[0], text: o[1] }); land.appendChild(opt);
+    });
+    land.value = pick('nkLand', p.land || 'AT');
+    acct.appendChild(el('div', { style: 'margin-bottom:12px' }, [el('label', { for: 'nkLand', text: 'Land', style: 'display:block;font-weight:800;margin-bottom:6px' }), land]));
+
+    if (lief) {
+      acct.appendChild(field('Sortiment (was du lieferst)', 'nkSort', pick('nkSort', p.sortiment), { max: 300, ph: 'z.B. Bio-Gemüse, Kräuter, Microgreens' }));
+      acct.appendChild(field('Liefergebiet', 'nkGebiet', pick('nkGebiet', p.liefergebiet), { max: 160, ph: 'z.B. Wien, Niederösterreich' }));
+      acct.appendChild(field('Zertifikate (mit Komma trennen)', 'nkCerts', pick('nkCerts', (p.zertifikate || []).join(', ')), { max: 200, ph: 'z.B. Bio, AMA' }));
+      acct.appendChild(field('Website', 'nkWeb', pick('nkWeb', p.website), { type: 'url', max: 200, ph: 'https://…' }));
+    } else {
+      acct.appendChild(field('Küche / Spezialgebiet', 'nkKueche', pick('nkKueche', p.kueche), { max: 120, ph: 'z.B. Fermentation, Wild' }));
+    }
+    acct.appendChild(field('Stichwörter (mit Komma trennen)', 'nkTags', pick('nkTags', (p.tags || []).join(', ')), { max: 300 }));
+    acct.appendChild(field(lief ? 'Über den Betrieb' : 'Über mich', 'nkBio', pick('nkBio', p.bio), { area: true, max: 600 }));
+    acct.appendChild(field('WhatsApp-Nummer (freiwillig)', 'nkWa', pick('nkWa', p.whatsapp), { type: 'tel', max: 20, ph: '+43 664 1234567' }));
+    acct.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem;margin-top:-6px', text: 'Mit Ländervorwahl. Angemeldete Nutzer können dir damit per WhatsApp schreiben, solange dein Profil sichtbar ist. Lass das Feld leer, wenn du das nicht willst.' }));
+
+    var chk = el('input', { type: 'checkbox', id: 'nkSicht', style: 'width:28px;height:28px;accent-color:var(--green)' });
+    chk.checked = pick('nkSicht', !!p.sichtbar);
+    acct.appendChild(el('label', { for: 'nkSicht', style: 'display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:1rem;margin:6px 0 4px;padding:12px 14px;border-radius:12px;background:var(--sand)' },
+      [el('span', {}, [el('strong', { text: 'Im Netzwerk sichtbar' }), el('span', { style: 'display:block;font-size:.82rem;color:var(--soft)', text: 'Nur für angemeldete Nutzer. E-Mail bleibt privat.' })]), chk]));
 
     acct.appendChild(el('button', { class: 'action dark', text: 'Profil speichern', onclick: saveProfile }));
-    acct.appendChild(el('button', { class: 'action', text: 'Abmelden', onclick: function () { sb.auth.signOut(); } }));
+    if (p.name || p.betrieb) acct.appendChild(el('button', { class: 'action gold', text: 'Abbrechen', onclick: function () { editing = false; formRolle = null; draft = {}; renderKonto(); } }));
+    acct.appendChild(el('button', { class: 'action', text: 'Abmelden', onclick: function () { formRolle = null; draft = {}; editing = false; sb.auth.signOut(); } }));
+  }
+
+  // Eingaben beim Wechsel der Rolle nicht verlieren
+  var formRolle = null, draft = {}, editing = false;
+  function keepInputs() {
+    ['nkName','nkBetrieb','nkPos','nkOrt','nkLand','nkSort','nkGebiet','nkCerts','nkWeb','nkKueche','nkTags','nkBio','nkWa'].forEach(function (id) {
+      var e = document.getElementById(id); if (e) draft[id] = e.value;
+    });
+    var c = document.getElementById('nkSicht'); if (c) draft.nkSicht = c.checked;
+  }
+  function pick(id, fallback) { return Object.prototype.hasOwnProperty.call(draft, id) ? draft[id] : fallback; }
+  function normPhone(v) {
+    var t = v.replace(/[\s\-\/()]/g, '');
+    if (t.indexOf('00') === 0) t = '+' + t.slice(2);
+    return t;
   }
 
   function sendLink() {
@@ -94,49 +144,75 @@
       if (r.error) say('Profil konnte nicht geladen werden');
       myProfile = r.data;
       renderKonto();
-      if (window.NET_TAB === 'k') window.netzRender();
+      if (window.NET_TAB === 'k' || window.NET_TAB === 'l') window.netzRender();
     });
   }
 
   function saveProfile() {
+    var rolle = formRolle || (myProfile && myProfile.rolle) || 'koch';
+    var lief = rolle === 'lieferant';
+    var list = function (id, max) { return val(id).split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, max); };
     var row = {
-      id: session.user.id,
-      name: val('nkName'), betrieb: val('nkBetrieb'), position: val('nkPos'),
-      ort: val('nkOrt'), kueche: val('nkKueche'), bio: val('nkBio'),
-      tags: val('nkTags').split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12),
+      id: session.user.id, rolle: rolle,
+      name: val('nkName'), betrieb: val('nkBetrieb'), position: lief ? '' : val('nkPos'),
+      ort: val('nkOrt'), land: val('nkLand') || 'AT', bio: val('nkBio'),
+      kueche: lief ? '' : val('nkKueche'),
+      sortiment: lief ? val('nkSort') : '', liefergebiet: lief ? val('nkGebiet') : '',
+      zertifikate: lief ? list('nkCerts', 10) : [], website: lief ? val('nkWeb') : '',
+      whatsapp: normPhone(val('nkWa')),
+      tags: list('nkTags', 12),
       sichtbar: document.getElementById('nkSicht').checked
     };
-    if (row.sichtbar && !row.name) { say('Für ein sichtbares Profil brauchst du einen Namen'); return; }
+    if (row.sichtbar && !(lief ? row.betrieb : row.name)) { say(lief ? 'Für ein sichtbares Profil brauchst du den Firmennamen' : 'Für ein sichtbares Profil brauchst du einen Namen'); return; }
+    if (row.whatsapp && !/^\+[1-9][0-9]{7,14}$/.test(row.whatsapp)) { say('WhatsApp-Nummer bitte mit Ländervorwahl, z.B. +43 664 1234567'); return; }
+    if (row.website && !/^https:\/\/\S+$/.test(row.website)) { say('Website bitte mit https:// angeben'); return; }
     sb.from('profiles').upsert(row).select().single().then(function (r) {
       if (r.error) { say('Speichern fehlgeschlagen: ' + r.error.message); return; }
-      myProfile = r.data; say('Profil gespeichert ✓');
-      if (window.NET_TAB === 'k') window.netzRender();
+      myProfile = r.data; formRolle = null; draft = {}; editing = false; renderKonto(); say('Profil gespeichert ✓');
+      if (window.NET_TAB === 'k' || window.NET_TAB === 'l') window.netzRender();
     });
   }
 
-  /* ---------- Köche-Liste aus der Datenbank ---------- */
-  function renderKoche(body) {
+  /* ---------- Köche- und Lieferanten-Liste aus der Datenbank ---------- */
+  var LAND = { AT: 'Österreich', DE: 'Deutschland', CH: 'Schweiz' };
+  function waLink(nr, name) {
+    var text = 'Hallo ' + (name || '') + ', ich habe dich auf Netcook gefunden.';
+    return 'https://wa.me/' + nr.replace(/^\+/, '') + '?text=' + encodeURIComponent(text);
+  }
+  function renderList(body, rolle) {
     clear(body);
+    var lief = rolle === 'lieferant';
     var card = el('div', { class: 'card pad' });
     body.appendChild(card);
     if (!ready) { card.appendChild(el('p', { class: 'subT', text: 'Online-Netzwerk noch nicht eingerichtet.' })); return; }
-    if (!session) { card.appendChild(el('p', { class: 'subT', text: 'Melde dich oben an, um andere Köche zu sehen.' })); return; }
-    card.appendChild(el('p', { class: 'subT', text: 'Lade Köche …' }));
+    if (!session) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Melde dich oben an, um Lieferanten zu sehen.' : 'Melde dich oben an, um andere Köche zu sehen.' })); return; }
+    card.appendChild(el('p', { class: 'subT', text: lief ? 'Lade Lieferanten …' : 'Lade Köche …' }));
 
-    sb.from('profiles').select('id,name,betrieb,position,ort,kueche,tags,bio')
-      .eq('sichtbar', true).order('updated_at', { ascending: false }).limit(100)
+    sb.from('profiles').select('id,rolle,name,betrieb,position,ort,land,kueche,sortiment,liefergebiet,zertifikate,website,whatsapp,tags,bio')
+      .eq('sichtbar', true).eq('rolle', rolle).order('updated_at', { ascending: false }).limit(100)
       .then(function (r) {
         clear(card);
         if (r.error) { card.appendChild(el('p', { class: 'subT', text: 'Fehler beim Laden.' })); return; }
-        if (!r.data.length) { card.appendChild(el('p', { class: 'subT', text: 'Noch keine sichtbaren Profile. Mach dein eigenes sichtbar!' })); return; }
+        if (!r.data.length) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Noch keine Lieferanten im Netzwerk.' : 'Noch keine sichtbaren Profile. Mach dein eigenes sichtbar!' })); return; }
         r.data.forEach(function (k) {
-          var line2 = [k.position, k.betrieb, k.ort].filter(Boolean).join(' · ');
+          var title = lief ? (k.betrieb || k.name || 'Ohne Namen') : (k.name || 'Ohne Namen');
+          var ortLand = [k.ort, LAND[k.land]].filter(Boolean).join(', ');
+          var line2 = lief ? [k.name ? 'Kontakt: ' + k.name : '', ortLand].filter(Boolean).join(' · ')
+                           : [k.position, k.betrieb, ortLand].filter(Boolean).join(' · ');
+          var chips = (lief ? (k.zertifikate || []) : []).concat(k.tags || []);
+          var acts = [];
+          if (k.whatsapp && k.id !== session.user.id) acts.push(el('a', { class: 'nzBtn', href: waLink(k.whatsapp, title), target: '_blank', rel: 'noopener', text: 'Per WhatsApp schreiben' }));
+          if (lief && /^https:\/\//.test(k.website || '')) acts.push(el('a', { class: 'nzBtn', href: k.website, target: '_blank', rel: 'noopener nofollow', text: 'Website' }));
           card.appendChild(el('div', { class: 'nz' }, [
-            el('div', { class: 'n1' }, [k.name || 'Ohne Namen', ' ', k.id === session.user.id ? el('span', { class: 'tg', text: 'Du' }) : null]),
+            el('div', { class: 'n1' }, [title, ' ', k.id === session.user.id ? el('span', { class: 'tg', text: 'Du' }) : null]),
             line2 ? el('div', { class: 'n2', text: line2 }) : null,
-            k.kueche ? el('div', { class: 'n2', text: k.kueche }) : null,
+            lief && k.sortiment ? el('div', { class: 'n2', text: 'Sortiment: ' + k.sortiment }) : null,
+            lief && k.liefergebiet ? el('div', { class: 'n2', text: 'Liefert nach: ' + k.liefergebiet }) : null,
+            !lief && k.kueche ? el('div', { class: 'n2', text: k.kueche }) : null,
             k.bio ? el('div', { class: 'n2', text: k.bio }) : null,
-            el('div', { class: 'tags' }, (k.tags || []).map(function (t) { return el('span', { class: 'tg', text: t }); }))
+            chips.length ? el('div', { class: 'tags' }, chips.map(function (t) { return el('span', { class: 'tg', text: t }); })) : null,
+            acts.length ? el('div', { class: 'nzActs' }, acts) : null,
+            lief ? el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Preise und Lieferzeiten auf Anfrage.' }) : null
           ]));
         });
       });
@@ -161,15 +237,16 @@
     var body = document.getElementById('netzBody');
     if (!body) return;
     var add = document.querySelector('#v-netz [onclick="netzAdd()"]');
-    if (add) add.closest('.card').style.display = window.NET_TAB === 'k' ? 'none' : '';
-    if (window.NET_TAB === 'k') { renderKoche(body); return; }
+    if (add) add.closest('.card').style.display = (window.NET_TAB === 'k' || window.NET_TAB === 'l') ? 'none' : '';
+    if (window.NET_TAB === 'k') { renderList(body, 'koch'); return; }
+    if (window.NET_TAB === 'l') { renderList(body, 'lieferant'); return; }
     origRender();
     demoBanner(body);
   };
   // "Neuer Eintrag" ist im Köche-Tab durch das eigene Profil ersetzt
   var origAdd = window.netzAdd;
   window.netzAdd = function () {
-    if (window.NET_TAB === 'k') { acct.scrollIntoView({ behavior: 'smooth' }); say('Trag dich oben mit deinem Profil ein'); return; }
+    if (window.NET_TAB === 'k' || window.NET_TAB === 'l') { acct.scrollIntoView({ behavior: 'smooth' }); say('Trag dich oben mit deinem Profil ein'); return; }
     origAdd();
   };
 
