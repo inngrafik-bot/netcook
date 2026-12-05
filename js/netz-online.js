@@ -359,8 +359,22 @@
   };
   function melden() { hoerer.forEach(function (fn) { try { fn(session); } catch (e) {} }); }
 
+  // Anmelde-Link auf netcook.de selbst (?token_hash=…&type=email): direkt hier bestätigen.
+  // So zeigt die Mail nur Links auf netcook.de (besser gegen Spam-Filter), und Mail-Scanner
+  // können den Link nicht "verbrauchen", weil erst die Seite ihn einlöst.
+  function linkEinloesen() {
+    var q = new URLSearchParams(location.search);
+    var th = q.get('token_hash'), typ = q.get('type');
+    if (!th || !ready) return Promise.resolve();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    return sb.auth.verifyOtp({ token_hash: th, type: typ || 'email' }).then(function (r) {
+      if (r.error) { setTimeout(function () { say(fehlerText(r.error)); if (typeof window.go === 'function') window.go('netz'); }, 300); }
+      else { setTimeout(function () { say('Du bist angemeldet ✓'); if (typeof window.go === 'function') window.go('netz'); }, 300); }
+    });
+  }
+
   if (ready) {
-    sb.auth.getSession().then(function (r) { session = r.data.session; loadProfile(); melden(); });
+    linkEinloesen().then(function () { return sb.auth.getSession(); }).then(function (r) { session = r.data.session; loadProfile(); melden(); });
     sb.auth.onAuthStateChange(function (_e, s) { session = s; loadProfile(); melden(); });
   }
   renderKonto();
