@@ -208,3 +208,13 @@ textarea.bFeld{resize:vertical;line-height:1.5}
   #druckBereich .legende{font-size:9pt;line-height:1.5}
   #druckBereich .zeit td{font-size:10pt}
 }
+.haccpPunkt{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.haccpZeile{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.haccpZeile .hz1{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.haccpZeile .hz2{flex:1}
+.haccpZeile.abw .hz2{color:#9B3B26;font-weight:600}
+.haccpZeile .kalkX{height:36px;width:36px}
+.haccpCheck{display:flex;gap:.6rem;align-items:center;min-height:40px;font-size:.95rem}
+.haccpCheck input{width:22px;height:22px;accent-color:var(--green)}
+.haccpVerwalten{margin-top:.8rem}
+.haccpVerwalten summary{cursor:pointer;font-weight:600;color:var(--green);padding:.4rem 0}
