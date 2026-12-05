@@ -106,7 +106,7 @@
       if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
     }
     N.sb.from('beitraege').insert(row).then(function (r) {
-      if (r.error) { say('Veröffentlichen fehlgeschlagen: ' + r.error.message); return; }
+      if (r.error) { say('Veröffentlichen fehlgeschlagen. Bitte prüfe deine Eingaben und versuch es noch einmal.'); return; }
       formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden();
     });
   }
@@ -124,14 +124,16 @@
     }
     var nr = ++ladeNr;
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
-    var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,created_at,profiles(name,betrieb,rolle)')
-      .order('created_at', { ascending: false }).limit(50);
-    if (filter !== 'alle') q = q.eq('art', filter);
-    if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
-    q.then(function (r) {
+    N.abfrage(function () {
+      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,created_at,profiles(name,betrieb,rolle)')
+        .order('created_at', { ascending: false }).limit(50);
+      if (filter !== 'alle') q = q.eq('art', filter);
+      if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
+      return q;
+    }).then(function (r) {
       if (nr !== ladeNr) return;
       clear(liste);
-      if (r.error) { liste.appendChild(el('p', { class: 'subT', text: 'Fehler beim Laden.' })); return; }
+      if (r.error) { liste.appendChild(N.fehlerBox(r)); return; }
       if (!r.data.length) { liste.appendChild(el('p', { class: 'subT', text: suche ? 'Nichts gefunden für „' + suche + '“.' : 'Noch keine Beiträge. Mach den Anfang!' })); return; }
       r.data.forEach(function (b) { liste.appendChild(karte(b)); });
     });

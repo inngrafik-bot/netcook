@@ -86,18 +86,20 @@
     }
     var nr = ++ladeNr;
     ergebnis.appendChild(el('p', { class: 'subT', text: 'Suche …' }));
-    var query = N.sb.from('produkte')
-      .select('id,lieferant,name,kategorie,einheit,mindestmenge,lieferzeit_tage,liefertage,herkunft,bio,notiz,updated_at,profiles!inner(betrieb,name,ort,land,liefergebiet,whatsapp,website)')
-      .eq('verfuegbar', true).order('updated_at', { ascending: false }).limit(60);
-    if (such.kat) query = query.eq('kategorie', such.kat);
-    if (such.bio) query = query.eq('bio', true);
-    if (such.land) query = query.eq('profiles.land', such.land);
     var t = filterText(such.q);
-    if (t) query = query.or('name.ilike."*' + t + '*",suche.wfts(german)."' + t + '"');
-    query.then(function (r) {
+    N.abfrage(function () {
+      var query = N.sb.from('produkte')
+        .select('id,lieferant,name,kategorie,einheit,mindestmenge,lieferzeit_tage,liefertage,herkunft,bio,notiz,updated_at,profiles!inner(betrieb,name,ort,land,liefergebiet,whatsapp,website)')
+        .eq('verfuegbar', true).order('updated_at', { ascending: false }).limit(60);
+      if (such.kat) query = query.eq('kategorie', such.kat);
+      if (such.bio) query = query.eq('bio', true);
+      if (such.land) query = query.eq('profiles.land', such.land);
+      if (t) query = query.or('name.ilike."*' + t + '*",suche.wfts(german)."' + t + '"');
+      return query;
+    }).then(function (r) {
       if (nr !== ladeNr) return;
       clear(ergebnis);
-      if (r.error) { ergebnis.appendChild(el('p', { class: 'subT', text: 'Fehler bei der Suche.' })); return; }
+      if (r.error) { ergebnis.appendChild(N.fehlerBox(r)); return; }
       if (!r.data.length) {
         ergebnis.appendChild(el('p', { class: 'subT', text: t ? 'Noch kein Lieferant führt „' + such.q + '“. Das Netzwerk wächst gerade.' : 'Noch keine Produkte eingetragen.' }));
         return;
@@ -213,7 +215,7 @@
       liefertage: v('fTage'), herkunft: v('fHerk'), notiz: v('fNotiz'), bio: document.getElementById('fBio').checked };
     var req = id ? N.sb.from('produkte').update(row).eq('id', id) : N.sb.from('produkte').insert(row);
     req.then(function (r) {
-      if (r.error) { say('Speichern fehlgeschlagen: ' + r.error.message); return; }
+      if (r.error) { say('Speichern fehlgeschlagen. Bitte prüfe deine Eingaben und versuch es noch einmal.'); return; }
       bearbeite = null; say('Gespeichert ✓'); renderSortiment(); laden();
     });
   }
