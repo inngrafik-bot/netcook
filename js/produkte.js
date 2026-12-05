@@ -136,7 +136,8 @@
       p.herkunft ? el('div', { class: 'n2', text: 'Herkunft: ' + p.herkunft }) : null,
       p.notiz ? el('div', { class: 'n2', text: p.notiz }) : null,
       el('div', { class: 'n2', style: 'font-size:.8rem' + (a.tage > 60 ? ';color:#9B3B26' : ''), text: 'Preis auf Anfrage · ' + a.text + (a.tage > 60 ? ' – Angaben evtl. veraltet' : '') }),
-      acts.length ? el('div', { class: 'nzActs' }, acts) : (ich ? null : el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Kein WhatsApp hinterlegt – Kontakt über das Netzwerk-Profil.' }))
+      acts.length ? el('div', { class: 'nzActs' }, acts) : (ich ? null : el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Kein WhatsApp hinterlegt – Kontakt über das Netzwerk-Profil.' })),
+      !ich && window.NETCOOK_MELDEN ? window.NETCOOK_MELDEN.knopf('produkt', p.id) : null
     ]);
   }
 

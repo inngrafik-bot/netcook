@@ -1,0 +1,6 @@
+-- NETCOOK · Version 12: DSA-Meldeverfahren und Mitteilungen (eingespielt als Migration dsa_meldungen_mitteilungen)
+-- meldungen: jetzt für beitrag, profil, produkt, job (Spalten art, ziel); Begründung in notiz; eigene Inhalte nicht meldbar.
+-- Admins: dürfen Produkte löschen, Profile ausblenden (sichtbar=false), alle Profile/Produkte lesen.
+-- mitteilungen: Nachrichten an Nutzer (Begründung nach Art. 17 DSA, Entscheidung an Meldende nach Art. 16 Abs. 5).
+--   Schreiben nur Admins, lesen/als gelesen markieren/löschen nur der Empfänger.
+-- Zustimmung zu den Nutzungsbedingungen: auth.users.raw_user_meta_data (agb_version, agb_akzeptiert_am).

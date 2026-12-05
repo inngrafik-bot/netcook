@@ -34,6 +34,7 @@
     });
   }
   var session = null;
+  var AGB_VERSION = '2026-12-05';
   var myProfile = null;
 
   /* ---------- kleine DOM-Helfer ---------- */
@@ -82,9 +83,12 @@
     if (!session) {
       acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Code per Mail, ein Passwort brauchst du nicht. Danach bleibst du auf diesem Gerät angemeldet.' }));
       acct.appendChild(field('E-Mail', 'nkMail', '', { type: 'email', max: 200, ph: 'name@restaurant.at' }));
+      var agb = el('input', { type: 'checkbox', id: 'nkAgb' });
+      agb.style.cssText = 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0';
+      acct.appendChild(el('label', { for: 'nkAgb', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.6rem 0;line-height:1.45' }, [agb,
+        el('span', {}, ['Ich akzeptiere die ', el('a', { href: 'nutzungsbedingungen.html', text: 'Nutzungsbedingungen' }), ' und habe die ', el('a', { href: 'datenschutz.html', text: 'Datenschutzerklärung' }), ' gelesen.'])]));
       acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Code per Mail schicken', onclick: sendLink }));
       acct.appendChild(el('div', { id: 'nkHinweis', 'aria-live': 'polite' }));
-      acct.appendChild(el('p', { class: 'subT', style: 'font-size:.8rem;margin-top:.6rem' }, ['Mit der Anmeldung gilt unsere ', el('a', { href: 'datenschutz.html', text: 'Datenschutzerklärung' }), '.']));
       return;
     }
 
@@ -199,9 +203,12 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { say('Bitte gültige E-Mail eintippen'); return; }
     var rest = Math.ceil((sperreBis - Date.now()) / 1000);
     if (rest > 0) { say('Mail ist unterwegs. Neuer Code in ' + rest + ' Sekunden möglich.'); return; }
+    var agbBox = document.getElementById('nkAgb');
+    if (agbBox && !agbBox.checked) { say('Bitte zuerst die Nutzungsbedingungen akzeptieren'); agbBox.focus(); return; }
+    try { localStorage.setItem('netcook_agb', AGB_VERSION); } catch (e) {}
     var btn = document.getElementById('nkSend');
     if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet …'; }
-    sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } })
+    sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname, data: { agb_version: AGB_VERSION, agb_akzeptiert_am: new Date().toISOString() } } })
       .then(function (r) {
         if (r.error) {
           say(fehlerText(r.error));
@@ -344,7 +351,8 @@
             k.bio ? el('div', { class: 'n2', text: k.bio }) : null,
             chips.length ? el('div', { class: 'tags' }, chips.map(function (t) { return el('span', { class: 'tg', text: t }); })) : null,
             acts.length ? el('div', { class: 'nzActs' }, acts) : null,
-            lief ? el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Preise und Lieferzeiten auf Anfrage.' }) : null
+            lief ? el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Preise und Lieferzeiten auf Anfrage.' }) : null,
+            k.id !== session.user.id && window.NETCOOK_MELDEN ? window.NETCOOK_MELDEN.knopf('profil', k.id) : null
           ]));
         });
       });
@@ -381,6 +389,7 @@
     profil: function () { return myProfile; },
     abfrage: abfrage,
     fehlerBox: fehlerBox,
+    agbVersion: AGB_VERSION,
     beiAnmeldung: function (fn) { hoerer.push(fn); if (session) setTimeout(function () { fn(session); }, 0); },
     zumKonto: function () { if (typeof window.go === 'function') window.go('netz'); acct.scrollIntoView({ behavior: 'smooth' }); }
   };
