@@ -59,7 +59,7 @@
     reihe.appendChild(el('button', { class: 'action dark', style: 'width:auto;padding:0 1.3rem', text: formOffen ? 'Formular schließen' : 'Beitrag veröffentlichen',
       onclick: function () {
         if (!N || !N.session()) { say('Zum Veröffentlichen bitte zuerst anmelden'); if (N) N.zumKonto(); return; }
-        formOffen = !formOffen; renderKopf();
+        formOffen = !formOffen; if (!formOffen) fotosLeeren(); renderKopf();
       } }));
     reihe.appendChild(el('button', { class: 'action', style: 'width:auto;padding:0 1.3rem', text: 'Meine Rezepte', onclick: function () { window.go('mybook'); } }));
     kopf.appendChild(reihe);
@@ -79,6 +79,7 @@
         onclick: function () { formArt = o[0]; clear(formBox); renderForm(); } }));
     });
     formBox.appendChild(art);
+    if (formArt === 'rezept') formBox.appendChild(importBox());
     formBox.appendChild(feld('Titel', 'bTitel', { max: 120, ph: formArt === 'rezept' ? 'z.B. Rehrücken mit Quittenjus' : 'z.B. Kalt angesetzter Fond' }));
     if (formArt === 'rezept') {
       formBox.appendChild(feld('Portionen', 'bPort', { type: 'number', max: 3, ph: '4' }));
@@ -87,28 +88,142 @@
     } else {
       formBox.appendChild(feld('Beschreibung', 'bText', { area: true, max: 4000, rows: 6 }));
     }
+    formBox.appendChild(fotoAuswahl());
     formBox.appendChild(feld('Stichwörter (mit Komma trennen)', 'bTags', { max: 300, ph: 'Wild, Herbst, Fermentation' }));
-    formBox.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem', text: 'Veröffentliche nur eigene Rezepte und Texte. Abgeschriebene Inhalte aus Büchern oder Websites verletzen Urheberrecht und werden entfernt. Sichtbar für alle angemeldeten Nutzer.' }));
-    formBox.appendChild(el('button', { class: 'action dark', text: 'Veröffentlichen', onclick: speichern }));
+    if (formArt === 'rezept') {
+      formBox.appendChild(feld('Quelle (bei fremden Rezepten Pflicht)', 'bQuelle', { max: 300, ph: 'https://… oder Buch: Titel, Autor' }));
+      var re = el('input', { type: 'checkbox', id: 'bRechte', style: 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0' });
+      formBox.appendChild(el('label', { for: 'bRechte', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.2rem 0 .6rem;line-height:1.45' }, [re,
+        'Ich darf diesen Inhalt veröffentlichen: Es ist mein eigenes Rezept, oder ich habe die Erlaubnis bzw. habe es in eigenen Worten neu geschrieben. Die Quelle wird beim Beitrag angezeigt.']));
+    }
+    formBox.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem', text: 'Rezepttexte aus Büchern oder von Websites sind urheberrechtlich geschützt. Ohne Erlaubnis bitte nur privat speichern. Gemeldete Verstöße werden ausgeblendet. Sichtbar für alle angemeldeten Nutzer.' }));
+    formBox.appendChild(el('button', { class: 'action dark bSenden', text: 'Veröffentlichen', onclick: speichern }));
+    if (formArt === 'rezept') formBox.appendChild(el('button', { class: 'action', text: 'Nur privat speichern (Meine Rezepte)', onclick: privatSpeichern }));
   }
 
-  function speichern() {
+
+  /* ---------- Fotos zum Beitrag (bis zu 6) ---------- */
+  var MAX_FOTOS = 6, fotos = [];   // [{datei, url}]
+  function fotoAuswahl() {
+    var box = el('div', { class: 'bGruppe' });
+    box.appendChild(el('label', { for: 'bFotos', text: 'Fotos (bis zu ' + MAX_FOTOS + ')' }));
+    var vorschau = el('div', { class: 'bFotoListe' });
+    var input = el('input', { id: 'bFotos', type: 'file', accept: 'image/*', multiple: 'multiple', style: 'display:none' });
+    var knopf = el('button', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', type: 'button', text: 'Fotos hinzufügen', onclick: function () { input.click(); } });
+    function zeichnen() {
+      clear(vorschau);
+      fotos.forEach(function (f, i) {
+        vorschau.appendChild(el('div', { class: 'bFoto' }, [
+          el('img', { src: f.url, alt: 'Foto ' + (i + 1) }),
+          el('button', { type: 'button', class: 'bFotoWeg', 'aria-label': 'Foto ' + (i + 1) + ' entfernen', text: '×', onclick: function () { URL.revokeObjectURL(f.url); fotos.splice(i, 1); zeichnen(); } })
+        ]));
+      });
+      knopf.style.display = fotos.length >= MAX_FOTOS ? 'none' : '';
+      knopf.textContent = fotos.length ? 'Weitere Fotos hinzufügen' : 'Fotos hinzufügen';
+    }
+    input.addEventListener('change', function () {
+      var neu = Array.prototype.slice.call(input.files || []).filter(function (d) { return /^image\//.test(d.type); });
+      var platz = MAX_FOTOS - fotos.length;
+      if (neu.length > platz) say('Höchstens ' + MAX_FOTOS + ' Fotos pro Beitrag');
+      neu.slice(0, platz).forEach(function (d) { fotos.push({ datei: d, url: URL.createObjectURL(d) }); });
+      input.value = ''; zeichnen();
+    });
+    zeichnen();
+    box.appendChild(vorschau); box.appendChild(knopf); box.appendChild(input);
+    return box;
+  }
+  function fotosLeeren() { fotos.forEach(function (f) { URL.revokeObjectURL(f.url); }); fotos = []; }
+
+  function zufallsName() {
+    var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  function fotosHochladen(uid, fortschritt) {
+    var pfade = [], i = 0;
+    function naechstes() {
+      if (i >= fotos.length) return Promise.resolve(pfade);
+      var f = fotos[i++];
+      fortschritt(i, fotos.length);
+      return verkleinern(f.datei).then(function (blob) {
+        var pfad = uid + '/' + zufallsName() + '.jpg';
+        return N.sb.storage.from('beitragsbilder').upload(pfad, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
+          if (r.error) throw r.error;
+          pfade.push(pfad); return naechstes();
+        });
+      });
+    }
+    return naechstes().catch(function (e) { bilderLoeschen(pfade); throw e; });
+  }
+  function bilderLoeschen(pfade) { if (pfade && pfade.length) N.sb.storage.from('beitragsbilder').remove(pfade).then(function () {}, function () {}); }
+  function bildUrl(pfad) { return N.sb.storage.from('beitragsbilder').getPublicUrl(pfad).data.publicUrl; }
+
+  /* ---------- Import aus Link ---------- */
+  function importBox() {
+    var box = el('div', { class: 'bImport' });
+    box.appendChild(el('p', { class: 'eyebrow', text: 'Rezept übernehmen' }));
+    var urlIn = el('input', { id: 'bImpUrl', type: 'url', class: 'bFeld', placeholder: 'Link zum Rezept einfügen', 'aria-label': 'Link zum Rezept' });
+    var urlBtn = el('button', { class: 'nzBtn', text: 'Aus Link übernehmen', onclick: function () { vonLink(urlIn.value.trim(), urlBtn); } });
+    box.appendChild(el('div', { style: 'display:flex;gap:.5rem;flex-wrap:wrap;align-items:center' }, [el('div', { style: 'flex:1 1 220px' }, [urlIn]), urlBtn]));
+    box.appendChild(el('p', { class: 'subT', style: 'font-size:.8rem;margin:.4rem 0 0', text: 'Die Felder unten werden ausgefüllt. Prüfe Mengen und Schritte vor dem Speichern.' }));
+    return box;
+  }
+
+  function laeuft(btn, an, text) { btn.disabled = an; if (an) { btn.dataset.alt = btn.textContent; btn.textContent = text; } else if (btn.dataset.alt) btn.textContent = btn.dataset.alt; }
+
+  function funktionsFehler(err, data) {
+    if (data && data.text) return Promise.resolve(data.text);
+    var ctx = err && err.context;
+    if (ctx && typeof ctx.json === 'function') return ctx.json().then(function (j) { return (j && j.text) || 'Das hat nicht geklappt.'; }, function () { return 'Das hat nicht geklappt.'; });
+    return Promise.resolve('Das hat nicht geklappt. Bitte versuch es noch einmal.');
+  }
+
+  function einsetzen(d, quelle) {
+    var set = function (id, val) { var e = document.getElementById(id); if (e && val != null && val !== '') e.value = val; };
+    set('bTitel', d.titel); set('bPort', d.portionen);
+    set('bZut', (d.zutaten || []).join('\n'));
+    set('bZub', (d.schritte || []).map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+    if (quelle) set('bQuelle', quelle);
+    var t = document.getElementById('bTitel'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function vonLink(url, btn) {
+    if (!/^https?:\/\/\S+\.\S+/.test(url)) { say('Bitte einen vollständigen Link mit https:// einfügen'); return; }
+    laeuft(btn, true, 'Wird geladen …');
+    N.sb.functions.invoke('rezept-import', { body: { url: url } }).then(function (r) {
+      laeuft(btn, false);
+      if (r.error || !r.data || r.data.fehler) return funktionsFehler(r.error, r.data).then(say);
+      einsetzen(r.data, r.data.quelle); say('Rezept übernommen – bitte prüfen');
+    }, function () { laeuft(btn, false); say('Keine Verbindung. Bitte später nochmal.'); });
+  }
+
+  function verkleinern(datei) {
+    return new Promise(function (ok, fehler) {
+      var fr = new FileReader();
+      fr.onerror = function () { fehler(new Error('lesen')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { fehler(new Error('bild')); };
+        img.onload = function () {
+          var max = 1600, w = img.naturalWidth, h = img.naturalHeight, f = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (blob) { blob ? ok(blob) : fehler(new Error('bild')); }, 'image/jpeg', 0.85);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(datei);
+    });
+  }
+
+  function privatSpeichern() {
     var titel = v('bTitel');
     if (titel.length < 3) { say('Bitte einen Titel mit mindestens 3 Zeichen'); return; }
-    var row = { art: formArt, titel: titel,
-      tags: v('bTags').split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12) };
-    if (formArt === 'rezept') {
-      row.zutaten = v('bZut'); row.zubereitung = v('bZub');
-      var p = parseInt(v('bPort'), 10); if (p > 0 && p <= 500) row.portionen = p;
-      if (!row.zutaten || !row.zubereitung) { say('Bitte Zutaten und Zubereitung ausfüllen'); return; }
-    } else {
-      row.text = v('bText');
-      if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
-    }
-    N.sb.from('beitraege').insert(row).then(function (r) {
-      if (r.error) { say('Veröffentlichen fehlgeschlagen. Bitte prüfe deine Eingaben und versuch es noch einmal.'); return; }
-      formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden();
-    });
+    var q = v('bQuelle');
+    var eintrag = { name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : '') };
+    if (!window.NETCOOK_BUCH) { say('Speichern nicht möglich'); return; }
+    window.NETCOOK_BUCH.hinzufuegen(eintrag, fotos.map(function (f) { return f.datei; })).then(function () {
+      fotosLeeren(); formOffen = false; renderKopf(); say('In „Meine Rezepte“ gespeichert (nur auf diesem Gerät)');
+    }, function () { say('Speichern fehlgeschlagen – vielleicht ist der Gerätespeicher voll'); });
   }
 
   /* ---------- Liste ---------- */
@@ -125,7 +240,7 @@
     var nr = ++ladeNr;
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
     N.abfrage(function () {
-      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,created_at,profiles(name,betrieb,rolle)')
+      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,bilder,created_at,profiles(name,betrieb,rolle)')
         .order('created_at', { ascending: false }).limit(50);
       if (filter !== 'alle') q = q.eq('art', filter);
       if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
@@ -151,6 +266,19 @@
     k.appendChild(el('h3', { class: 'n1', style: 'margin:0' }, [titelBtn]));
     k.appendChild(el('div', { class: 'n2', text: autor + ' · ' + datum(b.created_at) + (b.portionen ? ' · ' + b.portionen + ' Portionen' : '') }));
 
+    var bilder = b.bilder || [];
+    if (bilder.length && !istOffen) {
+      k.appendChild(el('button', { class: 'bCover', type: 'button', 'aria-label': 'Beitrag öffnen', onclick: function () { offen[b.id] = true; k.replaceWith(karte(b)); } }, [
+        el('img', { src: bildUrl(bilder[0]), alt: '', loading: 'lazy' }),
+        bilder.length > 1 ? el('span', { class: 'bAnzahl', text: '+' + (bilder.length - 1) }) : null
+      ]));
+    }
+    if (bilder.length && istOffen) {
+      k.appendChild(el('div', { class: 'bGalerie' }, bilder.map(function (p, i) {
+        var u = bildUrl(p);
+        return el('a', { href: u, target: '_blank', rel: 'noopener', 'aria-label': 'Foto ' + (i + 1) + ' groß ansehen' }, [el('img', { src: u, alt: 'Foto ' + (i + 1) + ' zu ' + b.titel, loading: 'lazy' })]);
+      })));
+    }
     if (!istOffen) {
       var vorschau = (b.art === 'rezept' ? b.zutaten.split('\n').slice(0, 3).join(', ') : b.text).slice(0, 160);
       if (vorschau) k.appendChild(el('div', { class: 'n2', text: vorschau + (vorschau.length >= 160 ? ' …' : '') }));
@@ -161,6 +289,11 @@
       k.appendChild(el('div', { class: 'bText', text: b.zubereitung }));
     } else {
       k.appendChild(el('div', { class: 'bText', text: b.text }));
+    }
+    if (istOffen && b.quelle) {
+      var web = /^https?:\/\//.test(b.quelle);
+      var host = ''; try { host = web ? new URL(b.quelle).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+      k.appendChild(el('div', { class: 'n2', style: 'font-size:.85rem' }, ['Quelle: ', web ? el('a', { href: b.quelle, target: '_blank', rel: 'noopener nofollow ugc', text: host || b.quelle }) : b.quelle.replace(/^(Buch|Foto): /, '')]));
     }
     if (b.tags && b.tags.length) k.appendChild(el('div', { class: 'tags' }, b.tags.map(function (t) {
       return el('button', { class: 'tg', text: t, 'aria-label': 'Nach ' + t + ' suchen', onclick: function () { sucheInput.value = t; suche = t; laden(); } });
@@ -194,6 +327,7 @@
     N.sb.from('beitraege').delete().eq('id', b.id).then(function (r) {
       loeschFrage = null;
       if (r.error) { say('Löschen fehlgeschlagen'); return; }
+      bilderLoeschen(b.bilder || []);
       say('Beitrag gelöscht'); laden();
     });
   }

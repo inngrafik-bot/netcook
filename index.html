@@ -202,7 +202,7 @@ input.filehidden{display:none}
     <section class="view" id="v-mybook">
       <div class="card pad">
         <h1 class="secT">Meine eigenen Rezepte</h1>
-        <p class="subT">Nur für dich gespeichert – offline. Ein neuer Name und Zutaten, mehr braucht es nicht.</p>
+        <p class="subT">Nur für dich gespeichert – offline, auf diesem Gerät. Name, Zutaten und gern ein paar Fotos.</p>
         <div class="newRx">
           <input id="rxName" placeholder="Name des Rezepts" aria-label="Name des Rezepts">
           <textarea id="rxIng" placeholder="Zutaten (eine Zeile je Zutat)&#10;z. B.:&#10;200 g Mehl&#10;2 Eier"></textarea>
@@ -601,6 +601,7 @@ netzRender();
 <div class="modal" id="netzForm" onclick="if(event.target===this)netzFormClose()"><div class="pane" onclick="event.stopPropagation()"><div style="width:52px;height:6px;background:#ccc;border-radius:99px;margin:0 auto 12px"></div><h2 id="netzFormKind">Neu eintragen</h2><div id="netzFormFields"></div><div style="display:flex;gap:12px;margin-top:18px"><button class="action" style="margin-top:0;border-color:var(--amber);background:var(--amberbg);color:var(--gold)" onclick="netzFormClose()">Abbrechen</button><button class="action dark" style="margin-top:0" onclick="netzFormSave()">Speichern</button></div></div></div>
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/meine-rezepte.js"></script>
 <script src="js/netz-online.js"></script>
 <script src="js/beitraege.js"></script>
 <script src="js/produkte.js"></script>
