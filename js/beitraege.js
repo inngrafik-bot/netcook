@@ -218,45 +218,12 @@
   function privatSpeichern() {
     var titel = v('bTitel');
     if (titel.length < 3) { say('Bitte einen Titel mit mindestens 3 Zeichen'); return; }
-    var b = []; try { b = JSON.parse(localStorage.getItem('netcook_book')) || []; } catch (e) { b = []; }
     var q = v('bQuelle');
-    b.unshift({ name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : ''), date: new Date().toLocaleDateString('de-DE') });
-    try { localStorage.setItem('netcook_book', JSON.stringify(b)); } catch (e) { say('Speicher auf dem Gerät ist voll'); return; }
-    if (typeof window.renderBook === 'function') window.renderBook();
-    var mitFotos = fotos.length; fotosLeeren(); formOffen = false; renderKopf(); say('In „Meine Rezepte“ gespeichert (nur auf diesem Gerät)' + (mitFotos ? ' – Fotos werden privat nicht gespeichert' : ''));
-  }
-
-  function speichern() {
-    var titel = v('bTitel');
-    if (titel.length < 3) { say('Bitte einen Titel mit mindestens 3 Zeichen'); return; }
-    var row = { art: formArt, titel: titel,
-      tags: v('bTags').split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12) };
-    if (formArt === 'rezept') {
-      row.zutaten = v('bZut'); row.zubereitung = v('bZub');
-      var p = parseInt(v('bPort'), 10); if (p > 0 && p <= 500) row.portionen = p;
-      if (!row.zutaten || !row.zubereitung) { say('Bitte Zutaten und Zubereitung ausfüllen'); return; }
-      var q = v('bQuelle');
-      if (q && !/^(https?:\/\/|Foto: |Buch: )/.test(q)) q = 'Buch: ' + q;
-      row.quelle = q.slice(0, 300);
-      if (!document.getElementById('bRechte').checked) { say('Bitte bestätige, dass du den Inhalt veröffentlichen darf. Sonst: nur privat speichern.'); return; }
-    } else {
-      row.text = v('bText');
-      if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
-    }
-    var btn = document.querySelector('#beitragRoot .bSenden');
-    var uid = N.session().user.id;
-    if (btn) btn.disabled = true;
-    fotosHochladen(uid, function (n, von) { if (btn) btn.textContent = 'Foto ' + n + ' von ' + von + ' wird hochgeladen …'; }).then(function (pfade) {
-      row.bilder = pfade;
-      if (btn) btn.textContent = 'Wird veröffentlicht …';
-      return N.sb.from('beitraege').insert(row).then(function (r) {
-        if (r.error) { bilderLoeschen(pfade); throw r.error; }
-        fotosLeeren(); formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden();
-      });
-    }).catch(function () {
-      if (btn) { btn.disabled = false; btn.textContent = 'Veröffentlichen'; }
-      say('Veröffentlichen fehlgeschlagen. Prüf deine Verbindung und versuch es noch einmal.');
-    });
+    var eintrag = { name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : '') };
+    if (!window.NETCOOK_BUCH) { say('Speichern nicht möglich'); return; }
+    window.NETCOOK_BUCH.hinzufuegen(eintrag, fotos.map(function (f) { return f.datei; })).then(function () {
+      fotosLeeren(); formOffen = false; renderKopf(); say('In „Meine Rezepte“ gespeichert (nur auf diesem Gerät)');
+    }, function () { say('Speichern fehlgeschlagen – vielleicht ist der Gerätespeicher voll'); });
   }
 
   /* ---------- Liste ---------- */
