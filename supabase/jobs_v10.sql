@@ -1,0 +1,5 @@
+-- NETCOOK · Version 10: Jobbörse (eingespielt als Migration jobs)
+-- Angebote und Gesuche, lesbar für angemeldete Nutzer bis aktiv_bis (60 Tage, verlängerbar, max. 120).
+-- Kontakt über WhatsApp (+Ländervorwahl) und/oder E-Mail, mindestens eins Pflicht.
+-- Stellenangebote in Österreich nur mit Gehaltsangabe (§ 9 Abs. 2 GlBG).
+-- Admins dürfen jede Anzeige löschen. Wird mit dem Konto gelöscht.
