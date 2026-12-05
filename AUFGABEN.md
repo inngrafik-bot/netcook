@@ -38,7 +38,7 @@ Alle Daten liegen nur im `localStorage` des jeweiligen Browsers. Es gibt kein Ba
 Markt: DACH-Raum von Beginn an. Preise der Lieferanten nur auf Anfrage.
 
 - [x] 1 · Rollen Koch / Lieferant, Lieferantenprofil (Sortiment, Liefergebiet, Zertifikate, Website), Kontakt per WhatsApp-Link
-- [ ] 2 · Rezepte und Ideen veröffentlichen, mit Suche, Stichwörtern und Melden-Funktion
+- [x] 2 · Rezepte und Ideen veröffentlichen, mit Suche, Stichwörtern und Melden-Funktion (ab 3 Meldungen automatisch ausgeblendet; Meldungen im Supabase-Dashboard, Tabelle meldungen)
 - [ ] 3 · Produktkatalog der Lieferanten (Produkt, Einheit, Mindestmenge, Lieferzeit, Liefergebiet, „zuletzt aktualisiert“); Suche „Wer hat X?“
 - [ ] 4 · Anfrage an Lieferanten aus der Suche (Preis/Lieferzeit auf Anfrage)
 - [ ] 5 · Eigener Chat nur bei nachgewiesenem Bedarf

@@ -251,9 +251,20 @@
   };
 
   /* ---------- Start ---------- */
+  // Gemeinsamer Zugang für weitere Module (z.B. js/beitraege.js)
+  var hoerer = [];
+  window.NETCOOK = {
+    sb: sb,
+    session: function () { return session; },
+    profil: function () { return myProfile; },
+    beiAnmeldung: function (fn) { hoerer.push(fn); },
+    zumKonto: function () { if (typeof window.go === 'function') window.go('netz'); acct.scrollIntoView({ behavior: 'smooth' }); }
+  };
+  function melden() { hoerer.forEach(function (fn) { try { fn(session); } catch (e) {} }); }
+
   if (ready) {
-    sb.auth.getSession().then(function (r) { session = r.data.session; loadProfile(); });
-    sb.auth.onAuthStateChange(function (_e, s) { session = s; loadProfile(); });
+    sb.auth.getSession().then(function (r) { session = r.data.session; loadProfile(); melden(); });
+    sb.auth.onAuthStateChange(function (_e, s) { session = s; loadProfile(); melden(); });
   }
   renderKonto();
   window.netzRender();

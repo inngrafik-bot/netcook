@@ -130,3 +130,19 @@ input,select,textarea{font-family:var(--sans)}
 .nzBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--green);border-radius:999px;
   color:var(--green);text-decoration:none;font-size:.9rem;font-weight:600}
 .nzBtn:first-child{background:var(--green);color:#fff}
+
+/* Rezepte & Ideen */
+.bSuche{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:999px;background:var(--paper2);
+  padding:0 1.1rem;font:inherit;font-size:1rem;color:var(--ink);margin-bottom:.5rem}
+.bGruppe{margin-bottom:.8rem}
+.bGruppe label{display:block;font-size:.82rem;font-weight:600;color:var(--soft);margin-bottom:.3rem}
+.bFeld{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--paper2);
+  padding:.6rem .8rem;font:inherit;font-size:1rem;color:var(--ink);box-sizing:border-box}
+textarea.bFeld{resize:vertical;line-height:1.5}
+.bKarte .eyebrow{margin:0 0 .2rem}
+.bTitel{border:0;background:transparent;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.bTitel:hover{text-decoration:underline;text-underline-offset:3px}
+.bH{font-family:var(--serif);font-weight:500;font-size:1.05rem;margin:1rem 0 .3rem}
+.bZutaten{margin:0;padding-left:1.1rem;font-size:.95rem;line-height:1.6}
+.bText{white-space:pre-line;font-size:.95rem;line-height:1.6}
+.bKarte .tags button.tg{border:0;cursor:pointer;min-height:32px}
