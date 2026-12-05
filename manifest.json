@@ -1,37 +1,19 @@
 {
-  "name": "NETCOOK · Lesemodus",
-  "short_name": "NETCOOK",
-  "description": "Die Plattform für Köche: Werke, Atelier und Feinkostmarkt.",
-  "start_url": "./index.html",
+  "name": "Netcook – Gemeinsam werden wir stärker",
+  "short_name": "Netcook",
+  "description": "Die Plattform für Köchinnen, Köche und Lieferanten im DACH-Raum.",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#F5F0E8",
+  "theme_color": "#F5F0E8",
   "lang": "de",
-  "categories": [
-    "food",
-    "social",
-    "productivity"
-  ],
+  "categories": ["food", "business", "productivity"],
   "icons": [
-    {
-      "src": "icons/culinara-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/culinara-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/culinara-180.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icons/netcook-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/netcook-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/netcook-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

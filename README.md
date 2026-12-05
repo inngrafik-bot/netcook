@@ -18,9 +18,9 @@ selbst-enthaltenden Dateien. Kein Build-Step, kein Node nötig.
 
 ## Ordnerstruktur
 - index.html ......... App (Netzwerk-Version, Kernauftritt)
-- werkstatt.html ..... Werkstatt-Ansicht (Timer, Notizen, Rezepte, Fotos)
-- lesedoku.html ...... Klassischer Lesemodus ohne Netzwerk-Tab
-- pwa.html ........... PWA-Variante mit eigenem Storage
+- impressum.html, datenschutz.html ... Rechtliches
+- js/ ................ Module (Netzwerk, Beiträge, Einkauf, Meine Rezepte, Startseite)
+- supabase/ .......... Datenbank-Schema und Server-Funktionen
 - manifest.json ...... PWA-Identität
 - sw.js .............. Service Worker (Offline)
 - icons/............. netcook-192.png, -512.png, -180.png
