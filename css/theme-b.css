@@ -126,3 +126,7 @@ input,select,textarea{font-family:var(--sans)}
   font:inherit;font-size:1rem;padding:.7rem;color:var(--ink);resize:vertical}
 .day .dn{width:6.6rem;flex-shrink:0}
 @media(max-width:600px){.day .dn{width:6.6rem;font-size:1.05rem}}
+.nzActs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 .25rem}
+.nzBtn{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--green);border-radius:999px;
+  color:var(--green);text-decoration:none;font-size:.9rem;font-weight:600}
+.nzBtn:first-child{background:var(--green);color:#fff}

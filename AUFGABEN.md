@@ -32,3 +32,14 @@ Alle Daten liegen nur im `localStorage` des jeweiligen Browsers. Es gibt kein Ba
 - [ ] Echtes Backend für Netzwerk (Accounts, Profile, Nachrichten) – erst nach Entscheidung über Zielgruppe und Geschäftsmodell.
 - [ ] Deployment auf Vercel aus `main`.
 - [ ] Unsplash-Bilder lokal ablegen oder per Unsplash-Lizenz korrekt nennen.
+
+## Roadmap Netzwerk (Entscheidung Inhaber, 5.12.2026)
+
+Markt: DACH-Raum von Beginn an. Preise der Lieferanten nur auf Anfrage.
+
+- [x] 1 · Rollen Koch / Lieferant, Lieferantenprofil (Sortiment, Liefergebiet, Zertifikate, Website), Kontakt per WhatsApp-Link
+- [ ] 2 · Rezepte und Ideen veröffentlichen, mit Suche, Stichwörtern und Melden-Funktion
+- [ ] 3 · Produktkatalog der Lieferanten (Produkt, Einheit, Mindestmenge, Lieferzeit, Liefergebiet, „zuletzt aktualisiert“); Suche „Wer hat X?“
+- [ ] 4 · Anfrage an Lieferanten aus der Suche (Preis/Lieferzeit auf Anfrage)
+- [ ] 5 · Eigener Chat nur bei nachgewiesenem Bedarf
+- [ ] Vor Start: Impressum, Datenschutzerklärung (inkl. WhatsApp-Nummern), AVV mit Supabase, rechtliche Prüfung Vermittlerrolle
