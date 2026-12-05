@@ -7,7 +7,32 @@
 
   var cfg = window.NETCOOK_CONFIG || {};
   var ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
-  var sb = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  // Eigene Sperre statt navigator.locks: Auf iOS-Safari läuft die Browser-Sperre manchmal ins Timeout,
+  // dann schickt der Client Anfragen ohne Anmeldung (Fehler 401 / permission denied).
+  var kette = Promise.resolve();
+  function seitenSperre(_name, _timeout, fn) {
+    var lauf = kette.then(function () { return fn(); });
+    kette = lauf.catch(function () {});
+    return lauf;
+  }
+  var sb = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: seitenSperre }
+  }) : null;
+
+  // Abfrage einmal wiederholen, wenn sie ohne gültige Anmeldung ankam
+  function ohneAnmeldung(r) { return r && r.error && (r.status === 401 || r.error.code === '42501' || r.error.code === 'PGRST301'); }
+  function abfrage(bauen) {
+    return bauen().then(function (r) {
+      if (!ohneAnmeldung(r)) return r;
+      return sb.auth.refreshSession().then(function (x) {
+        if (x && x.data && x.data.session) session = x.data.session;
+        return bauen();
+      }).then(function (r2) {
+        if (ohneAnmeldung(r2)) { r2.sitzungAbgelaufen = true; }
+        return r2;
+      });
+    });
+  }
   var session = null;
   var myProfile = null;
 
@@ -249,11 +274,12 @@
     if (!session) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Melde dich oben an, um Lieferanten zu sehen.' : 'Melde dich oben an, um andere Köche zu sehen.' })); return; }
     card.appendChild(el('p', { class: 'subT', text: lief ? 'Lade Lieferanten …' : 'Lade Köche …' }));
 
-    sb.from('profiles').select('id,rolle,name,betrieb,position,ort,land,kueche,sortiment,liefergebiet,zertifikate,website,whatsapp,tags,bio')
-      .eq('sichtbar', true).eq('rolle', rolle).order('updated_at', { ascending: false }).limit(100)
-      .then(function (r) {
+    abfrage(function () {
+      return sb.from('profiles').select('id,rolle,name,betrieb,position,ort,land,kueche,sortiment,liefergebiet,zertifikate,website,whatsapp,tags,bio')
+        .eq('sichtbar', true).eq('rolle', rolle).order('updated_at', { ascending: false }).limit(100);
+    }).then(function (r) {
         clear(card);
-        if (r.error) { card.appendChild(el('p', { class: 'subT', text: 'Fehler beim Laden.' })); return; }
+        if (r.error) { card.appendChild(fehlerBox(r)); return; }
         if (!r.data.length) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Noch keine Lieferanten im Netzwerk.' : 'Noch keine sichtbaren Profile. Mach dein eigenes sichtbar!' })); return; }
         r.data.forEach(function (k) {
           var title = lief ? (k.betrieb || k.name || 'Ohne Namen') : (k.name || 'Ohne Namen');
@@ -313,11 +339,21 @@
 
   /* ---------- Start ---------- */
   // Gemeinsamer Zugang für weitere Module (z.B. js/beitraege.js)
+  function fehlerBox(r) {
+    var abgelaufen = r && r.sitzungAbgelaufen;
+    return el('div', {}, [
+      el('p', { class: 'subT', text: abgelaufen ? 'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.' : 'Laden hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.' }),
+      el('button', { class: 'action', style: 'width:auto;padding:0 1.3rem', text: abgelaufen ? 'Neu anmelden' : 'Nochmal laden',
+        onclick: function () { if (abgelaufen) { sb.auth.signOut(); acct.scrollIntoView({ behavior: 'smooth' }); } else window.netzRender(); } })
+    ]);
+  }
   var hoerer = [];
   window.NETCOOK = {
     sb: sb,
     session: function () { return session; },
     profil: function () { return myProfile; },
+    abfrage: abfrage,
+    fehlerBox: fehlerBox,
     beiAnmeldung: function (fn) { hoerer.push(fn); if (session) setTimeout(function () { fn(session); }, 0); },
     zumKonto: function () { if (typeof window.go === 'function') window.go('netz'); acct.scrollIntoView({ behavior: 'smooth' }); }
   };
