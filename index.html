@@ -128,13 +128,13 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="css/theme-b.css?v=20261205k">
-<link rel="stylesheet" href="css/rechtliches.css?v=20261205k">
+<link rel="stylesheet" href="css/theme-b.css?v=20261205l">
+<link rel="stylesheet" href="css/rechtliches.css?v=20261205l">
 </head>
 <body data-ansicht="start">
 <div class="wrap">
   <div class="head">
-    <div class="mark"><img src="icons/logo-mark-96.png" alt="" width="30" height="30">Netcook</div><span class="sp"></span>
+    <div class="mark"><img src="icons/logo-mark-96.png" alt="" width="30" height="30">Netcook<span class="betaPill">Beta</span></div><span class="sp"></span>
     <button class="tool" id="zoom" aria-label="Schrift vergrößern">A+</button>
   </div>
 
@@ -154,7 +154,7 @@ input.filehidden{display:none}
         <div class="startMarke">
           <img src="icons/logo-siegel-480.png" alt="" width="104" height="104">
           <div class="markeText">
-            <div class="markeName">Netcook</div>
+            <div class="markeName">Netcook<span class="betaPill markeBeta">Beta</span></div>
             <h1 class="markeSlogan"><span>Gemeinsam werden</span> <span>wir stärker</span></h1>
           </div>
         </div>
@@ -487,21 +487,22 @@ function netzTab(t){}
 function netzAdd(){}
 
 </script>
-<script src="js/config.js?v=20261205k"></script>
+<script src="js/config.js?v=20261205l"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
-<script src="js/meine-rezepte.js?v=20261205k"></script>
-<script src="js/melden.js?v=20261205k"></script>
-<script src="js/netz-online.js?v=20261205k"></script>
-<script src="js/mitteilungen.js?v=20261205k"></script>
-<script src="js/beitraege.js?v=20261205k"></script>
-<script src="js/produkte.js?v=20261205k"></script>
-<script src="js/start.js?v=20261205k"></script>
-<script src="js/marke.js?v=20261205k"></script>
-<script src="js/moderation.js?v=20261205k"></script>
-<script src="js/kalkulation.js?v=20261205k"></script>
-<script src="js/haccp.js?v=20261205k"></script>
-<script src="js/jobs.js?v=20261205k"></script>
-<script src="js/dienstplan.js?v=20261205k"></script>
+<script src="js/meine-rezepte.js?v=20261205l"></script>
+<script src="js/melden.js?v=20261205l"></script>
+<script src="js/netz-online.js?v=20261205l"></script>
+<script src="js/mitteilungen.js?v=20261205l"></script>
+<script src="js/beitraege.js?v=20261205l"></script>
+<script src="js/produkte.js?v=20261205l"></script>
+<script src="js/start.js?v=20261205l"></script>
+<script src="js/messung.js?v=20261205l"></script>
+<script src="js/marke.js?v=20261205l"></script>
+<script src="js/moderation.js?v=20261205l"></script>
+<script src="js/kalkulation.js?v=20261205l"></script>
+<script src="js/haccp.js?v=20261205l"></script>
+<script src="js/jobs.js?v=20261205l"></script>
+<script src="js/dienstplan.js?v=20261205l"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

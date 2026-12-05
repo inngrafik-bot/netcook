@@ -11,7 +11,8 @@
   function breiteVon(el) { var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
   function anpassen() {
     if (!getComputedStyle(name).fontFamily) return;
-    var ziel = breiteVon(name);
+    var text = name.firstChild && name.firstChild.nodeType === 3 ? name.firstChild : name; // nur der Schriftzug, ohne Beta-Kennzeichen
+    var r0 = document.createRange(); r0.selectNodeContents(text); var ziel = r0.getBoundingClientRect().width;
     if (!ziel) return;
     zeilen.forEach(function (z) {
       var basis = 20;

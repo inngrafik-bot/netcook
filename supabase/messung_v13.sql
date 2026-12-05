@@ -1,0 +1,3 @@
+-- NETCOOK · Version 13: Datenschutzfreundliche Nutzungsmessung (eingespielt als Migration nutzungsmessung)
+-- nutzung_ereignisse: Datum + Bereich + angemeldet ja/nein, ohne Nutzer-ID; nur Einfügen (anon/authenticated), Lesen nur Admins.
+-- aktivitaet: ein Eintrag pro Konto und Tag (für Wiederkehr); Lesen nur Admins; Löschung nach 400 Tagen per Trigger und mit dem Konto.

@@ -44,7 +44,7 @@
           if (r.error.code === '23505') { say('Du hast das bereits gemeldet'); form.hidden = true; return; }
           say('Meldung fehlgeschlagen'); return;
         }
-        form.hidden = true; auf.textContent = 'Gemeldet'; auf.disabled = true;
+        form.hidden = true; auf.textContent = 'Gemeldet'; auf.disabled = true; if (window.NETCOOK_MESSUNG) window.NETCOOK_MESSUNG.zaehle('meldung');
         say('Danke, die Meldung ist eingegangen. Du bekommst eine Mitteilung, sobald wir entschieden haben.');
       });
     });
