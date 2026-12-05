@@ -1,32 +1,30 @@
-/* NETCOOK · Slogan im Blocksatz: jede Zeile genau so breit wie der Schriftzug „Netcook“ */
+/* NETCOOK · Slogan auf die Breite von „Netcook“
+   Jede Zeile bekommt die Schriftgröße, mit der sie genau so breit ist wie der Schriftzug
+   (gleiche Sperrung, keine Löcher zwischen den Buchstaben). */
 (function () {
   'use strict';
   var name = document.querySelector('.markeName');
   var zeilen = document.querySelectorAll('.markeSlogan span');
   if (!name || !zeilen.length) return;
+  var SPERRUNG = 0.06; // em
 
+  function breiteVon(el) { var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
   function anpassen() {
-    var breite = name.getBoundingClientRect().width;
-    if (!breite) return;
-    // 1. Schriftgröße so wählen, dass die längste Zeile mit leichter Sperrung passt
-    var basis = 13;
-    zeilen.forEach(function (z) { z.style.fontSize = basis + 'px'; z.style.letterSpacing = '0px'; z.style.marginRight = '0px'; });
-    var laengste = 0, n = 1;
-    zeilen.forEach(function (z) { var w = z.getBoundingClientRect().width; if (w > laengste) { laengste = w; n = z.textContent.length; } });
-    var groesse = basis * breite / (laengste + 0.08 * basis * (n - 1));
-    groesse = Math.max(9, Math.min(18, groesse));
-    // 2. Jede Zeile über die Sperrung auf die volle Breite bringen
+    if (!getComputedStyle(name).fontFamily) return;
+    var ziel = breiteVon(name);
+    if (!ziel) return;
     zeilen.forEach(function (z) {
-      z.style.fontSize = groesse + 'px'; z.style.letterSpacing = '0px';
-      var w = z.getBoundingClientRect().width, zeichen = z.textContent.length;
-      var sp = zeichen > 1 ? (breite - w) / (zeichen - 1) : 0;
-      z.style.letterSpacing = sp + 'px';
-      z.style.marginRight = (-sp) + 'px'; // Sperrung nach dem letzten Buchstaben ausgleichen
+      var basis = 20;
+      z.style.fontSize = basis + 'px'; z.style.letterSpacing = SPERRUNG + 'em'; z.style.marginRight = (-SPERRUNG) + 'em';
+      var w = breiteVon(z) - SPERRUNG * basis; // Sperrung nach dem letzten Buchstaben zählt nicht
+      var g = Math.max(9, Math.min(40, basis * ziel / w));
+      z.style.fontSize = g.toFixed(2) + 'px';
     });
   }
 
   anpassen();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(anpassen);
+  window.addEventListener('load', anpassen);
   var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(anpassen, 100); });
   document.addEventListener('netcook:ansicht', function (e) { if (e.detail === 'start') setTimeout(anpassen, 0); });
   var zoom = document.getElementById('zoom'); if (zoom) zoom.addEventListener('click', function () { setTimeout(anpassen, 50); });
