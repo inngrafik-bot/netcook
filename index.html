@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>NETCOOK · Werkstatt</title>
+<title>Netcook – Gemeinsam werden wir stärker</title>
+<meta name="description" content="Die Plattform für Köchinnen, Köche und Lieferanten im DACH-Raum: Rezepte teilen, Produkte finden, voneinander lernen.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/netcook-180.png">
+<meta name="theme-color" content="#F5F0E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Netcook">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
   --paper:#fff;--ink:#101010;--soft:#555;
@@ -170,10 +178,18 @@ input.filehidden{display:none}
     <section class="view" id="v-week">
       <div class="card pad">
         <h1 class="secT">Wochenplaner</h1>
-        <p class="subT">Für jeden Tag ein Gericht eintragen. Zutaten sammelt die App automatisch auf die Einkaufsliste.</p>
+        <p class="subT">Für jeden Tag ein Gericht eintragen oder aus „Meine Rezepte“ wählen. Für Gerichte aus deinen Rezepten sammelt die App die Zutaten.</p>
+        <datalist id="weekRezepte"></datalist>
         <div class="days" id="weekDays"></div>
-        <button class="action dark" onclick="collectWeek()">Alle Zutaten der Woche sammeln</button>
-        <button class="action" onclick="saveWeek()">Plan speichern</button>
+        <button class="action dark" onclick="collectWeek()">Einkaufsliste für die Woche</button>
+      </div>
+      <div class="card pad" id="weekListeBox" hidden>
+        <h2 class="secT">Einkaufsliste</h2>
+        <ul id="weekListe" class="einkaufListe"></ul>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="action dark" style="width:auto;padding:0 1.3rem" onclick="shareListe()">Teilen / kopieren</button>
+          <button class="action" style="width:auto;padding:0 1.3rem" onclick="go('shop')">Lieferanten suchen</button>
+        </div>
       </div>
     </section>
 
@@ -182,11 +198,12 @@ input.filehidden{display:none}
       <div class="card">
         <div class="pad" style="border-bottom:1px solid var(--line)">
           <h1 class="secT" style="margin:0">Koch-Timer</h1>
-          <p class="subT" style="margin:0">Schritt-Timer aus deinem Rezept. Tippen zum Starten, nochmal tippen zum Stoppen.</p>
+          <p class="subT" style="margin:0">Mehrere Timer gleichzeitig, mit Ton und Vibration, wenn einer fertig ist. Bildschirm dabei anlassen.</p>
         </div>
         <div id="timerList"></div>
         <div class="pad" style="border-top:1px solid var(--line)">
-          <label class="subT" for="custMin">Eigener Timer (Minuten):</label>
+          <label class="subT" for="custName">Neuer Timer</label>
+          <input id="custName" maxlength="40" placeholder="z.B. Fond, Brot, Sous-vide" style="width:100%;min-height:48px;border:1px solid var(--line2);border-radius:12px;font:inherit;padding:6px 12px;margin-bottom:8px;box-sizing:border-box">
           <div class="row" style="display:flex;gap:10px;align-items:center">
             <input id="custMin" type="number" min="1" max="180" value="5"
               style="flex:1;min-height:58px;border:1px solid var(--line2);border-radius:12px;font:inherit;font-size:22px;padding:6px 12px">
@@ -258,15 +275,11 @@ input.filehidden{display:none}
         <h1 class="secT">Dein Netzwerk</h1>
         <p class="subT">Köche und Lieferanten – die du kennst, folgst oder kontaktierst. Alles auf deinem Gerät, offline.</p>
       </div>
-      <div class="ntabs" role="tablist" aria-label="Netzwerk-Bereich">
+      <div class="ntabs" role="tablist" aria-label="Netzwerk-Bereich" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <button role="tab" aria-selected="true" data-nt="koche" onclick="netzTab('koche')">Köche</button>
         <button role="tab" aria-selected="false" data-nt="lieferanten" onclick="netzTab('lieferanten')">Lieferanten</button>
-        <button role="tab" aria-selected="false" data-nt="fragen" onclick="netzTab('fragen')">Fragen</button>
       </div>
       <div id="netzBody"></div>
-      <div class="card pad">
-        <button class="action" onclick="netzAdd()">Neuer Eintrag</button>
-      </div>
     </section>
 
     <footer class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
@@ -309,24 +322,20 @@ applyZoom();
 
 /* ================= WOCHENPLANER ================= */
 var WEEK=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
-var DISHES=['— frei —','Miso-Butter Hummer','Zero-Waste Chimichurri','Saibling Koji-Kruste',
-            'Hirsch, Wachholder','TK-Pizza Notnacht','Eierkuchenabend'];
 function loadWeek(){try{return JSON.parse(localStorage.getItem('netcook_week'))||{};}catch(_){return{}}}
+function buchRezepte(){try{return JSON.parse(localStorage.getItem('netcook_book'))||[];}catch(_){return[]}}
 function renderWeek(){
-  var w=loadWeek();
-  document.getElementById('weekDays').innerHTML=WEEK.map(function(d){
-    var cur=w[d]||'— frei —';
-    var opts=DISHES.map(function(x){return '<option '+(x===cur?'selected':'')+'>'+x+'</option>';}).join('');
-    return '<div class="day"><div class="dn">'+d+'</div>'+
-      '<select class="sel" data-day="'+d+'">'+opts+'</select></div>';
-  }).join('');
-  document.querySelectorAll('#weekDays .sel').forEach(function(s){
-    s.onchange=function(){
-      var w2=loadWeek();
-      w2[s.dataset.day]=(s.value==='— frei —'?null:s.value);
-      localStorage.setItem('netcook_week',JSON.stringify(w2));
-      todayUpdate();
-    };
+  var w=loadWeek(), box=document.getElementById('weekDays'), dl=document.getElementById('weekRezepte');
+  while(dl.firstChild)dl.removeChild(dl.firstChild);
+  buchRezepte().forEach(function(r){var o=document.createElement('option');o.value=r.name;dl.appendChild(o);});
+  while(box.firstChild)box.removeChild(box.firstChild);
+  WEEK.forEach(function(d){
+    var row=document.createElement('div');row.className='day';
+    var lab=document.createElement('label');lab.className='dn';lab.textContent=d;lab.htmlFor='wk-'+d;
+    var inp=document.createElement('input');inp.className='sel';inp.id='wk-'+d;inp.setAttribute('list','weekRezepte');
+    inp.placeholder='frei';inp.value=w[d]||'';inp.maxLength=80;
+    inp.addEventListener('change',function(){var w2=loadWeek();w2[d]=inp.value.trim()||null;localStorage.setItem('netcook_week',JSON.stringify(w2));todayUpdate();});
+    row.appendChild(lab);row.appendChild(inp);box.appendChild(row);
   });
   todayUpdate();
 }
@@ -340,61 +349,71 @@ function todayUpdate(){
   var tp=document.getElementById('todayPlan');
   if(tp)tp.textContent=dish?('Heute: '+dish):'Woche planen – Zutaten landen im Einkauf';
 }
+var WEEKLISTE=[];
 function collectWeek(){
-  var w=loadWeek(),items={},cnt=0;
-  Object.keys(w).forEach(function(d){
-    var dish=w[d];if(!dish)return;
-    var pool={'Miso-Butter Hummer':['Hummer 1,1 kg','Weißes Miso 96 g','Butter 140 g','Quitte 1 Stk'],
-              'Zero-Waste Chimichurri':['Karottengrün 2 Bund','Kerne 100 g'],
-              'Saibling Koji-Kruste':['Saibling 800 g','Koji 60 g'],
-              'Hirsch, Wachholder':['Hirsch 1,2 kg','Wacholder 10 g'],
-              'TK-Pizza Notnacht':['TK-Pizza 2'],
-              'Eierkuchenabend':['Eier 8','Mehl 300 g','Milch 500 ml']};
-    (pool[dish]||[]).forEach(function(z){items[z]=(items[z]||0)+1;cnt++;});
+  var w=loadWeek(), buch=buchRezepte(), zeilen=[], ohne=[];
+  WEEK.forEach(function(d){
+    var g=w[d]; if(!g)return;
+    var r=buch.filter(function(x){return x.name.toLowerCase()===g.toLowerCase();})[0];
+    if(!r||!r.ing){ohne.push(g);return;}
+    r.ing.split('\n').map(function(z){return z.trim();}).filter(Boolean).forEach(function(z){zeilen.push(z+'  ('+d.slice(0,2)+')');});
   });
-  if(cnt)toast('Woche gesammelt: '+Object.keys(items).length+' Zutaten auffüller ✓');
-  else toast('Erst Tage belegen 😊');
+  WEEKLISTE=zeilen;
+  var ul=document.getElementById('weekListe'),box=document.getElementById('weekListeBox');
+  while(ul.firstChild)ul.removeChild(ul.firstChild);
+  zeilen.forEach(function(z){var li=document.createElement('li');var cb=document.createElement('input');cb.type='checkbox';var lb=document.createElement('label');lb.appendChild(cb);lb.appendChild(document.createTextNode(' '+z));li.appendChild(lb);ul.appendChild(li);});
+  if(ohne.length){var li=document.createElement('li');li.className='ohne';li.textContent='Ohne Zutatenliste (nicht in „Meine Rezepte“): '+ohne.join(', ');ul.appendChild(li);}
+  box.hidden=!(zeilen.length||ohne.length);
+  if(!zeilen.length&&!ohne.length)toast('Trag zuerst Gerichte für die Woche ein');
+  else{toast(zeilen.length+' Zutaten gesammelt');box.scrollIntoView({behavior:'smooth'});}
 }
-function saveWeek(){toast('Wochenplan gespeichert ✓');}
+function shareListe(){
+  var t='Einkaufsliste Netcook\n'+WEEKLISTE.map(function(z){return '• '+z;}).join('\n');
+  if(navigator.share){navigator.share({title:'Einkaufsliste',text:t}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Liste kopiert');},function(){toast('Kopieren nicht möglich');});}
+}
 renderWeek();
 
 /* ================= TIMER ================= */
-var STEPS=[['Hummer pochieren',3],['Sous-vide 52 °C',12],['Miso-Butter montieren',4],['Nori flambieren',1]];
+var STEPS=[];
 var running={};
 function renderTimers(){
-  document.getElementById('timerList').innerHTML=STEPS.map(function(s,i){
-    var rem=running[i]!=null?running[i]:s[1]*60;
-    var mm=Math.floor(rem/60),ss=rem%60;
-    var disp=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
-    return '<div class="stepTimer"><div class="tn">'+s[0]+'</div>'+
-      '<div class="ti" id="ti'+i+'">'+disp+'</div>'+
-      '<button class="go '+(running[i]!=null?'run':'')+'" data-i="'+i+'">'+(running[i]!=null?'⏸':'▶')+'</button></div>';
-  }).join('');
-  document.querySelectorAll('.go').forEach(function(b){
-    b.onclick=function(){
-      var i=+b.dataset.i;
-      if(running[i]!=null){delete running[i];}
-      else{running[i]=STEPS[i][1]*60;}
-      renderTimers();
-    };
+  var box=document.getElementById('timerList');
+  while(box.firstChild)box.removeChild(box.firstChild);
+  if(!STEPS.length){var p=document.createElement('p');p.className='pad subT';p.textContent='Noch kein Timer. Unten Namen und Minuten eintragen und starten – mehrere Timer laufen gleichzeitig.';box.appendChild(p);return;}
+  STEPS.forEach(function(s,i){
+    var rem=running[i]!=null?running[i]:s[1]*60, mm=Math.floor(rem/60), ss=rem%60;
+    var row=document.createElement('div');row.className='stepTimer';
+    var tn=document.createElement('div');tn.className='tn';tn.textContent=s[0];
+    var ti=document.createElement('div');ti.className='ti';ti.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+    var go=document.createElement('button');go.className='go'+(running[i]!=null?' run':'');go.textContent=running[i]!=null?'Pause':'Start';
+    go.setAttribute('aria-label',(running[i]!=null?'Pause ':'Start ')+s[0]);
+    go.onclick=function(){if(running[i]!=null){delete running[i];}else{running[i]=rem>0?rem:s[1]*60;}renderTimers();};
+    var weg=document.createElement('button');weg.className='go';weg.textContent='×';weg.setAttribute('aria-label','Timer '+s[0]+' entfernen');
+    weg.onclick=function(){STEPS.splice(i,1);var neu={};Object.keys(running).forEach(function(k){k=+k;if(k<i)neu[k]=running[k];else if(k>i)neu[k-1]=running[k];});running=neu;renderTimers();};
+    row.appendChild(tn);row.appendChild(ti);row.appendChild(go);row.appendChild(weg);box.appendChild(row);
   });
+}
+function klingeln(name){
+  toast('Fertig: '+name);
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,600]);}catch(_){}
+  try{var ac=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(function(t){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t+0.3);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.3);});}catch(_){}
 }
 setInterval(function(){
   var dirty=false;
   Object.keys(running).forEach(function(i){
     if(running[i]>0){running[i]--;dirty=true;
-      if(running[i]===0)toast('⏰ Fertig: '+STEPS[i][0]);
+      if(running[i]===0)klingeln(STEPS[i][0]);
     }else if(running[i]===0){delete running[i];dirty=true;}
   });
   if(dirty)renderTimers();
 },1000);
 renderTimers();
 function startCustom(){
-  var v=Math.max(1,+document.getElementById('custMin').value||1);
-  STEPS.push(['Eigener Timer',v]);
-  running[STEPS.length-1]=v*60;
-  renderTimers();
-  toast('Timer: '+v+' Minuten gestartet');
+  var v=Math.max(1,Math.min(600,+document.getElementById('custMin').value||1));
+  var n=(document.getElementById('custName').value||'').trim()||('Timer '+(STEPS.length+1));
+  STEPS.push([n,v]);running[STEPS.length-1]=v*60;document.getElementById('custName').value='';
+  renderTimers();toast(n+': '+v+' Minuten gestartet');
 }
 /* Notiz */
 document.getElementById('knotiz').value=localStorage.getItem('netcook_note')||'';
@@ -493,117 +512,13 @@ function delFoto(i){
 }
 renderGal();
 
-/* ═══ NETZWERK: Köche + Lieferanten (offline localStorage) ═══ */
-var NET={};try{NET=JSON.parse(localStorage.getItem('netcook_netz'))||{};}catch(_){NET={};}
-if(!NET.koche)NET.koche=[
- {id:'k1',name:'T. Nakamura',role:'pro',ort:'Kyoto',kueche:'Fermente',stars:5,tags:['Miso','Degage'],follow:true},
- {id:'k2',name:'Lena Kraft',role:'hobby',ort:'Graz',kueche:'Zero Waste',stars:4,tags:['Nachhaltig'],follow:false},
- {id:'k3',name:'Yuki Sato',role:'pro',ort:'Hamburg',kueche:'Saucen',stars:5,tags:['Koji'],follow:true}];
-if(!NET.lieferanten)NET.lieferanten=[
- {id:'l1',name:'Fam. Suzuki',ort:'Hida Takayama, JP',prod:'Weisses Miso',moq:'5 kg',zyklus:'Donnerstags',certs:['Bio']},
- {id:'l2',name:'Nova Scotia Koop',ort:'Halifax, CA',prod:'Hummer lebend',moq:'2 Stueck',zyklus:'Taeglich',certs:['MSC']},
- {id:'l3',name:'Gaertnerei Wachau',ort:'Wachau, AT',prod:'Gemuese + Kraeuter',moq:'ab 10 kg',zyklus:'Mo + Do',certs:['Biologisch']}];
-if(!NET.fragen)NET.fragen=[
- {id:'f1',frage:'Degage bei welcher Temperatur am sichersten?',von:'@stein_service',antwort:'Kalt ansetzen, 4h ziehen, dann 54 C - Aroma bleibt linear.',vonA:'T. Nakamura'}];
+/* ═══ NETZWERK ═══ Inhalte kommen aus js/netz-online.js (Supabase). Platzhalter, die dort ersetzt werden: */
 var NET_TAB='k';
-function netzSave(){localStorage.setItem('netcook_netz',JSON.stringify(NET));}
-function netzTab(t){NET_TAB=t;netzRender();}
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
-function netzRender(){
-  var el=document.getElementById('netzBody'),h='';
-  if(NET_TAB==='k'){
-    h+='<div class="card">';
-    NET.koche.forEach(function(k,i){
-      h+='<div class="nz"><div class="n1">'+esc(k.name)
-        +(k.role==='pro'?' <span class="tg pro">PROFI</span>':'')
-        +(k.follow?' <span class="tg">gefolgt</span>':'')+'</div>';
-      h+='<div class="n2">'+esc(k.kueche)+' · '+esc(k.ort)
-        +' · <span class="star">'+'★'.repeat(k.stars)+'</span></div>';
-      h+='<div class="tags">'+k.tags.map(function(t){return '<span class="tg">'+esc(t)+'</span>';}).join('')+'</div>';
-      h+='<div class="nzActs">'
-        +'<button onclick="netzFollow('+i+')">'+(k.follow?'Entfolgen':'Folgen')+'</button>'
-        +'<button onclick="toast(\'Nachricht an '+esc(k.name)+' (Demo)\')">Nachricht</button></div></div>';
-    });
-    h+='</div>';
-  }else if(NET_TAB==='l'){
-    h+='<div class="card">';
-    NET.lieferanten.forEach(function(l,i){
-      h+='<div class="nz"><div class="n1">'+esc(l.name)+'</div>';
-      h+='<div class="n2">'+esc(l.ort)+' · Lieferung: '+esc(l.zyklus)+' · ab '+esc(l.moq)+'</div>';
-      h+='<div class="tags">'+l.certs.concat([l.prod]).map(function(t){return '<span class="tg">'+esc(t)+'</span>';}).join('')+'</div>';
-      h+='<div class="nzActs">'
-        +'<button onclick="toast(\'Anfrage an '+esc(l.name)+' gesendet\')">Anfrage senden</button>'
-        +'<button onclick="toast(\'Bedarf hinterlegt: '+esc(l.name)+'\')">Bedarf hinterlegen</button></div></div>';
-    });
-    h+='</div>';
-  }else{
-    h+='<div class="card">';
-    NET.fragen.forEach(function(f){
-      h+='<div class="qa"><div class="q">'+esc(f.frage)+'</div><div class="by">von '+esc(f.von)+'</div>';
-      if(f.antwort)h+='<div class="a">Gelöst: '+esc(f.antwort)+'<div class="by">beantwortet von '+esc(f.vonA||'')+'</div></div>';
-      h+='</div>';
-    });
-    h+='</div>';
-    h+='<div class="card pad"><h2 class="secT">Eigene Frage stellen</h2>'
-      +'<textarea id="qTxt" class="notes" placeholder="z.B.: Wer hat Erfahrung mit Rotwein-Klarsift?"></textarea>'
-      +'<button class="action dark" onclick="netzQuestion()">Frage posten</button></div>';
-  }
-  el.innerHTML=h;
-}
-function netzFollow(i){
-  var x=NET.koche[i];x.follow=!x.follow;
-  netzSave();netzRender();
-  toast(x.follow?'Folgt jetzt: '+x.name:'Entfolgt: '+x.name);
-}
-function netzQuestion(){
-  var t=((document.getElementById('qTxt')||{}).value||'').trim();
-  if(!t){toast('Bitte Frage eintippen');return;}
-  NET.fragen.unshift({id:'f'+Date.now(),frage:t,von:'@du'});
-  netzSave();netzRender();toast('Frage gepostet ✓');
-}
-function netzAdd(){netzFormOpen(NET_TAB==='l'?'l':'k');}
-var FORM_KIND='k';
-function netzFormOpen(kind){
-  FORM_KIND=kind;
-  var F=document.getElementById('netzFormFields'),h='';
-  if(kind==='k'){
-    h+='<label>Name</label><input id="fName" placeholder="z.B. Maria Huber">';
-    h+='<label>Rolle + Sterne</label><div class="two"><select id="fRole"><option value="pro">Profi</option><option value="hobby">Hobby</option></select><input id="fStars" type="number" min="1" max="5" value="4"></div>';
-    h+='<label>Küche / Spezialgebiet</label><input id="fKueche" placeholder="z.B. Patisserie">';
-    h+='<label>Stadt</label><input id="fOrt" placeholder="z.B. Wien">';
-    h+='<label>Tags (Komma)</label><input id="fTags" placeholder="Fermentation, Wild">';
-  }else{
-    h+='<label>Betrieb</label><input id="fName" placeholder="z.B. Almhof Ernst">';
-    h+='<label>Region</label><input id="fOrt" placeholder="z.B. Steiermark">';
-    h+='<label>Produkte</label><input id="fProd" placeholder="z.B. Bergkäse, Ziegenmilch">';
-    h+='<div class="two"><div><label>Mindestmenge</label><input id="fMoq" placeholder="ab 10 kg"></div><div><label>Lieferzyklus</label><input id="fZyk" placeholder="Mo + Do"></div></div>';
-    h+='<label>Zertifikate (Komma)</label><input id="fCerts" placeholder="Bio, AMA">';
-  }
-  document.getElementById('netzFormKind').textContent=kind==='k'?'Neuen Koch eintragen':'Neuen Lieferanten eintragen';
-  F.innerHTML=h;
-  document.getElementById('netzForm').classList.add('open');
-}
-function netzFormClose(){document.getElementById('netzForm').classList.remove('open');}
-function netzFormSave(){
-  var g=function(id){var e=document.getElementById(id);return e?e.value.trim():'';};
-  if(!g('fName')){toast('Bitte Name eintippen');return;}
-  if(FORM_KIND==='k'){
-    NET.koche.unshift({id:'k'+Date.now(),name:g('fName'),role:g('fRole')||'hobby',ort:g('fOrt'),
-      kueche:g('fKueche'),stars:+g('fStars')||4,
-      tags:(g('fTags')||'').split(',').map(function(x){return x.trim();}).filter(Boolean)});
-  }else{
-    NET.lieferanten.unshift({id:'l'+Date.now(),name:g('fName'),ort:g('fOrt'),prod:g('fProd'),
-      moq:g('fMoq'),zyklus:g('fZyk'),
-      certs:(g('fCerts')||'').split(',').map(function(x){return x.trim();}).filter(Boolean)});
-  }
-  netzSave();netzFormClose();
-  NET_TAB=FORM_KIND;netzRender();
-  toast('Im Netzwerk eingetragen ✓');
-}
-netzRender();
+function netzRender(){}
+function netzTab(t){}
+function netzAdd(){}
 
 </script>
-<div class="modal" id="netzForm" onclick="if(event.target===this)netzFormClose()"><div class="pane" onclick="event.stopPropagation()"><div style="width:52px;height:6px;background:#ccc;border-radius:99px;margin:0 auto 12px"></div><h2 id="netzFormKind">Neu eintragen</h2><div id="netzFormFields"></div><div style="display:flex;gap:12px;margin-top:18px"><button class="action" style="margin-top:0;border-color:var(--amber);background:var(--amberbg);color:var(--gold)" onclick="netzFormClose()">Abbrechen</button><button class="action dark" style="margin-top:0" onclick="netzFormSave()">Speichern</button></div></div></div>
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script src="js/meine-rezepte.js"></script>
@@ -611,5 +526,10 @@ netzRender();
 <script src="js/beitraege.js"></script>
 <script src="js/produkte.js"></script>
 <script src="js/start.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
 </body>
 </html>

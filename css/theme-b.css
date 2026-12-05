@@ -166,3 +166,9 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .startZahl{border:0;background:var(--paper2);border-radius:12px;padding:.8rem .4rem;text-align:center;cursor:pointer;min-height:44px;color:var(--ink)}
 .startWert{display:block;font-family:var(--serif);font-size:1.7rem;font-weight:500;line-height:1.1}
 .startName{display:block;font-size:.78rem;color:var(--soft);margin-top:.2rem}
+.einkaufListe{list-style:none;padding:0;margin:0 0 1rem}
+.einkaufListe li{padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.einkaufListe label{display:flex;gap:.6rem;align-items:center;min-height:32px}
+.einkaufListe input{width:22px;height:22px;accent-color:var(--green)}
+.einkaufListe li.ohne{color:var(--soft);font-size:.88rem;border-bottom:0}
+.stepTimer .go+.go{min-width:44px}

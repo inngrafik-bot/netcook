@@ -1,49 +1,43 @@
-/* CULINARA Service Worker · Juwelenkästchen
-   Strategie: App-Shell precachen, Bilder lazy cachen (cache-first),
-   API (TheMealDB) network-first mit Cache-Fallback. */
-const CACHE='netcook-v2-iconfix';
-const SHELL=[
-  './manifest_netcook_white.json',
-  './NETCOOK_PWA.html',
-  './manifest_netcook_white.json',
-  './icons/culinara-192.png',
-  './icons/culinara-512.png',
-  './icons/culinara-180.png'
+/* Netcook Service Worker
+   - App-Hülle (HTML, CSS, JS, Schriften, Icons) wird vorgeladen -> App startet auch offline
+   - HTML: zuerst Netz, sonst Cache (damit Updates sofort ankommen)
+   - Eigene statische Dateien: Cache, im Hintergrund aktualisieren
+   - Supabase und andere fremde Adressen: nie cachen (Daten und Anmeldung immer frisch) */
+const VERSION = 'netcook-2026-12-05-a';
+const HUELLE = [
+  './', './index.html', './impressum.html', './datenschutz.html', './manifest.json',
+  './css/theme-b.css', './css/rechtliches.css',
+  './js/config.js', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js', './js/netz-online.js',
+  './js/beitraege.js', './js/produkte.js', './js/start.js',
+  './fonts/inter-latin-wght-normal.woff2', './fonts/fraunces-latin-wght-normal.woff2',
+  './icons/netcook-192.png', './icons/netcook-512.png', './icons/netcook-180.png', './icons/favicon-32.png'
 ];
 
-self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(HUELLE.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('message',function(e){if(e.data==='SKIP_WAITING_AND_RELOAD'){self.skipWaiting();}});
-self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(keys=>
-    Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))
-  ).then(()=>self.clients.claim()));
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch',e=>{
-  const url=new URL(e.request.url);
-  if(e.request.method!=='GET')return;
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Supabase, WhatsApp usw. nie anfassen
 
-  // Bilder & Fonts: cache-first, dann Netz
-  if(url.pathname.match(/\.(png|jpg|jpeg|webp|svg|woff2?)$/i)||url.hostname==='images.unsplash.com'){
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     e.respondWith(
-      caches.match(e.request).then(hit=>hit||fetch(e.request).then(resp=>{
-        const cp=resp.clone();
-        caches.open(CACHE).then(c=>c.put(e.request,cp));
-        return resp;
-      }).catch(()=>caches.match('./icons/culinara-192.png')))
+      fetch(req).then((res) => { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(req, cp)); return res; })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
     );
     return;
   }
-
-  // App-Shell & Sonstiges: network-first mit Cache-Fallback (Offline-fähig)
   e.respondWith(
-    fetch(e.request).then(resp=>{
-      const cp=resp.clone();
-      caches.open(CACHE).then(c=>c.put(e.request,cp));
-      return resp;
-    }).catch(()=>caches.match(e.request).then(hit=>hit||caches.match('./NETCOOK_PWA.html')))
+    caches.match(req).then((hit) => {
+      const netz = fetch(req).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(req, cp)); } return res; }).catch(() => hit);
+      return hit || netz;
+    })
   );
 });

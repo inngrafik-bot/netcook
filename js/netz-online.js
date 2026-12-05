@@ -350,16 +350,8 @@
       });
   }
 
-  function demoBanner(body) {
-    body.insertBefore(el('div', { class: 'card pad', style: 'background:var(--amberbg);border:0;border-radius:10px;padding:12px 14px;margin-top:8px;font-size:.9rem' }, [
-      el('strong', { text: 'Vorschau: ' }),
-      'Dieser Bereich enthält Beispieldaten und ist noch nicht online. Anfragen werden nicht verschickt.'
-    ]), body.firstChild);
-  }
-
   /* ---------- in die bestehende Netzwerk-Logik einhängen ---------- */
-  var KEY = { koche: 'k', lieferanten: 'l', fragen: 'q' };
-  var origRender = window.netzRender;
+  var KEY = { koche: 'k', lieferanten: 'l' };
   window.netzTab = function (t) {
     window.NET_TAB = KEY[t] || t;
     document.querySelectorAll('.ntabs [data-nt]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-nt') === t)); });
@@ -368,18 +360,8 @@
   window.netzRender = function () {
     var body = document.getElementById('netzBody');
     if (!body) return;
-    var add = document.querySelector('#v-netz [onclick="netzAdd()"]');
-    if (add) add.closest('.card').style.display = (window.NET_TAB === 'k' || window.NET_TAB === 'l') ? 'none' : '';
     if (window.NET_TAB === 'k') { renderList(body, 'koch'); return; }
-    if (window.NET_TAB === 'l') { renderList(body, 'lieferant'); return; }
-    origRender();
-    demoBanner(body);
-  };
-  // "Neuer Eintrag" ist im Köche-Tab durch das eigene Profil ersetzt
-  var origAdd = window.netzAdd;
-  window.netzAdd = function () {
-    if (window.NET_TAB === 'k' || window.NET_TAB === 'l') { acct.scrollIntoView({ behavior: 'smooth' }); say('Trag dich oben mit deinem Profil ein'); return; }
-    origAdd();
+    renderList(body, 'lieferant');
   };
 
   /* ---------- Start ---------- */
