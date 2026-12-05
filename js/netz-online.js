@@ -32,7 +32,7 @@
       : el('input', { id: id, type: opts.type || 'text', maxlength: opts.max || 120, placeholder: opts.ph || '' });
     input.value = value || '';
     input.style.cssText = opts.area ? 'min-height:110px' :
-      'width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:19px;padding:8px 12px;box-sizing:border-box';
+      'width:100%;min-height:48px;padding:8px 12px;box-sizing:border-box';
     return el('div', { style: 'margin-bottom:12px' }, [
       el('label', { for: id, text: label, style: 'display:block;font-weight:800;margin-bottom:6px' }), input
     ]);
@@ -143,7 +143,7 @@
   }
 
   function demoBanner(body) {
-    body.insertBefore(el('div', { class: 'card pad', style: 'border-color:var(--gold);background:var(--amberbg)' }, [
+    body.insertBefore(el('div', { class: 'card pad', style: 'background:var(--amberbg);border:0;border-radius:10px;padding:12px 14px;margin-top:8px;font-size:.9rem' }, [
       el('strong', { text: 'Vorschau: ' }),
       'Dieser Bereich enthält Beispieldaten und ist noch nicht online. Anfragen werden nicht verschickt.'
     ]), body.firstChild);
@@ -152,10 +152,16 @@
   /* ---------- in die bestehende Netzwerk-Logik einhängen ---------- */
   var KEY = { koche: 'k', lieferanten: 'l', fragen: 'q' };
   var origRender = window.netzRender;
-  window.netzTab = function (t) { window.NET_TAB = KEY[t] || t; window.netzRender(); };
+  window.netzTab = function (t) {
+    window.NET_TAB = KEY[t] || t;
+    document.querySelectorAll('.ntabs [data-nt]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-nt') === t)); });
+    window.netzRender();
+  };
   window.netzRender = function () {
     var body = document.getElementById('netzBody');
     if (!body) return;
+    var add = document.querySelector('#v-netz [onclick="netzAdd()"]');
+    if (add) add.closest('.card').style.display = window.NET_TAB === 'k' ? 'none' : '';
     if (window.NET_TAB === 'k') { renderKoche(body); return; }
     origRender();
     demoBanner(body);

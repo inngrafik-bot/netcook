@@ -18,21 +18,21 @@ body{margin:0;background:var(--paper);color:var(--ink);
 img{max-width:100%;display:block}
 button{font:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
-.head{position:sticky;top:0;background:#fff;z-index:40;border-bottom:3px solid var(--ink);
+.head{position:sticky;top:0;background:#fff;z-index:40;border-bottom:1px solid var(--line);
   padding:12px 16px 10px;display:flex;align-items:center;gap:12px}
 .head .mark{font-size:26px;font-weight:900;letter-spacing:.06em}
 .head .sp{flex:1}
-.tool{border:3px solid var(--ink);background:#fff;border-radius:12px;min-width:64px;min-height:64px;
+.tool{border:1px solid var(--line2);background:#fff;border-radius:12px;min-width:64px;min-height:64px;
   font-size:24px;font-weight:900}
 nav.tabs{position:sticky;top:96px;background:#fff;z-index:39;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
 nav.tabs.compact{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 10px}
-.tb{min-height:70px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;
+.tb{min-height:70px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:14px;
   font-size:22px;font-weight:800;display:flex;align-items:center;gap:14px;padding:8px 18px}
 .tb .em{font-size:30px}
 .tb.on{background:var(--green);color:#fff;border-color:var(--green)}
 .tb small{font-size:15px;font-weight:600;margin-left:auto;opacity:.75;text-align:right}
 main{padding:8px 16px 150px}
-.card{border:3px solid var(--ink);border-radius:var(--r);margin-bottom:22px;overflow:hidden;background:#fff}
+.card{border:1px solid var(--line2);border-radius:var(--r);margin-bottom:22px;overflow:hidden;background:#fff}
 .pad{padding:18px 18px 22px}
 .secT{font-size:25px;font-weight:900;margin:0 0 14px;line-height:1.25}
 .subT{font-size:19px;color:var(--soft);margin:0 0 16px;line-height:1.55}
@@ -60,16 +60,16 @@ button.action.red{border-color:#b3472f;background:#f9e3dc;color:#b3472f}
 .stepTimer .go{border:3px solid var(--green);background:var(--greenbg);color:var(--green);border-radius:12px;
   min-width:70px;min-height:56px;font-size:20px;font-weight:900}
 .stepTimer .go.run{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}
-.notes{width:100%;min-height:150px;border:3px solid var(--ink);border-radius:12px;
+.notes{width:100%;min-height:150px;border:1px solid var(--line2);border-radius:12px;
   font:inherit;font-size:20px;padding:12px;color:var(--ink);resize:vertical}
 /* Eigene Rezepte */
 .myRx{padding:16px 18px;border-bottom:2px solid #d9d9d9}
 .myRx .rx{font-size:23px;font-weight:900}
 .myRx .mt{font-size:16px;color:var(--soft)}
 .myRx .ing{font-size:18px;margin:8px 0 0;color:var(--soft)}
-.newRx input{width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;
+.newRx input{width:100%;min-height:58px;border:1px solid var(--line2);border-radius:12px;
   font:inherit;font-size:20px;padding:10px 14px;margin-bottom:10px}
-.newRx textarea{width:100%;min-height:110px;border:3px solid var(--ink);border-radius:12px;
+.newRx textarea{width:100%;min-height:110px;border:1px solid var(--line2);border-radius:12px;
   font:inherit;font-size:19px;padding:10px 14px}
 /* Fotos */
 .photoSlot{width:100%;aspect-ratio:4/3;background:#e8e6e0;border:3px dashed var(--ink);border-radius:12px;
@@ -103,13 +103,13 @@ input.filehidden{display:none}
 .nz .tg{font-size:14px;font-weight:800;background:var(--greenbg);color:var(--green);border-radius:8px;padding:3px 10px}
 .nz .pro{background:var(--amberbg);color:var(--gold)}
 .nzActs{display:flex;gap:10px;flex-wrap:wrap}
-.nzActs button{flex:1;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:17px}
+.nzActs button{flex:1;min-height:52px;border:1px solid var(--line2);border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:17px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:150;display:none;align-items:flex-end}
 .modal.open{display:flex}
 .modal .pane{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:22px 18px 30px;max-height:90vh;overflow-y:auto}
 .modal h2{font-size:26px;font-weight:900;margin:0 0 14px}
 .modal label{display:block;font-size:15px;font-weight:800;margin:12px 0 4px;color:var(--soft)}
-.modal input,.modal textarea,.modal select{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:19px;padding:10px 14px;color:var(--ink)}
+.modal input,.modal textarea,.modal select{width:100%;min-height:56px;border:1px solid var(--line2);border-radius:12px;font:inherit;font-size:19px;padding:10px 14px;color:var(--ink)}
 .modal textarea{min-height:90px}
 .modal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qa{padding:12px 18px;border-bottom:2px solid #d9d9d9}
@@ -119,43 +119,45 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="css/theme-b.css">
 </head>
 <body>
 <div class="wrap">
   <div class="head">
-    <div class="mark">NETCOOK</div><span class="sp"></span>
-    <button class="tool" id="zoom" aria-label="Schrift vergrößern">A⁺</button>
+    <div class="mark">Netcook</div><span class="sp"></span>
+    <button class="tool" id="zoom" aria-label="Schrift vergrößern">A+</button>
   </div>
 
-  <nav class="tabs compact" id="tabrow">
-    <button class="tb" data-v="start"><span class="em">🏠</span>Start</button>
-    <button class="tb" data-v="recipe"><span class="em">📖</span>Rezept</button>
-    <button class="tb" data-v="friends"><span class="em">👥</span>Kollegen</button>
-    <button class="tb on" data-v="studio"><span class="em">🛠️</span>Werkstatt</button>
-    <button class="tb" data-v="shop"><span class="em">🛒</span>Einkauf</button>
-    <button class="tb" data-v="netz"><span class="em">🌐</span>Netzwerk</button>
+  <nav class="tabs compact" id="tabrow" aria-label="Hauptnavigation">
+    <button class="tb on" data-v="start" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Heute</button>
+    <button class="tb" data-v="mybook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg>Rezepte</button>
+    <button class="tb" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Werkstatt</button>
+    <button class="tb" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Einkauf</button>
+    <button class="tb" data-v="netz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Netzwerk</button>
   </nav>
 
   <main>
     <!-- ═══ START ═══ -->
     <section class="view on" id="v-start">
       <div class="card pad">
-        <h1 class="secT">Heute kochen wir:</h1>
-        <p class="subT" id="todayPlan">Mittwoch · Miso-Butter Hummer · 24 Gäste</p>
-        <button class="action dark" onclick="go('recipe')">📖 Rezept öffnen</button>
-        <button class="action" onclick="go('week')">📅 Wochenplaner</button>
-        <button class="action gold" onclick="toast('Mise-Liste: 5 Aufgaben offen')">🥕 Mise en place</button>
+        <p class="eyebrow" id="todayDate"></p>
+        <h1 class="secT">Was kochen wir heute?</h1>
+        <p class="subT" id="todayPlan">Wochenplaner füllen, dann steht hier dein Tagesgericht.</p>
+        <button class="action dark" style="width:auto;padding:0 1.4rem" onclick="go('week')">Woche planen</button>
       </div>
       <div class="card pad">
-        <h2 class="secT">Direkt los</h2>
-        <button class="action" onclick="go('mybook')">📚 Meine eigenen Rezepte</button>
-        <button class="action" onclick="go('photos')">📸 Meine Gerichtfotos</button>
-        <button class="action" onclick="go('timer')">⏰ Koch-Timer</button>
+        <h2 class="secT">Werkstatt</h2>
+        <ul class="links">
+          <li><button onclick="go('mybook')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><span class="lt">Eigene Rezepte<span class="ls">Offline gespeichert</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+          <li><button onclick="go('photos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span class="lt">Gerichtfotos<span class="ls">Fotografieren und sammeln</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+          <li><button onclick="go('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="lt">Koch-Timer und Notizen<span class="ls">Für den Service</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+          <li><button onclick="go('week')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lt">Wochenplaner<span class="ls">Zutaten landen im Einkauf</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+        </ul>
       </div>
-      <div class="card pad" style="border-color:var(--gold);background:var(--amberbg)">
-        <h2 class="secT" style="color:var(--gold)">Es fehlen 2 Dinge</h2>
-        <p class="subT" style="margin-bottom:14px">Miso (2 Port.) · fermentierte Quitte</p>
-        <button class="action dark" style="margin-top:0" onclick="go('shop')">🛒 Jetzt einkaufen</button>
+      <div class="card pad">
+        <h2 class="secT">Netzwerk</h2>
+        <p class="subT">Profiköche finden und sich vernetzen.</p>
+        <button class="action" style="width:auto;padding:0 1.4rem" onclick="go('netz')">Köche ansehen</button>
       </div>
     </section>
 
@@ -165,24 +167,24 @@ input.filehidden{display:none}
         <h1 class="secT">Wochenplaner</h1>
         <p class="subT">Für jeden Tag ein Gericht eintragen. Zutaten sammelt die App automatisch auf die Einkaufsliste.</p>
         <div class="days" id="weekDays"></div>
-        <button class="action dark" onclick="collectWeek()">🛒 Alle Zutaten der Woche sammeln</button>
-        <button class="action" onclick="saveWeek()">💾 Plan speichern</button>
+        <button class="action dark" onclick="collectWeek()">Alle Zutaten der Woche sammeln</button>
+        <button class="action" onclick="saveWeek()">Plan speichern</button>
       </div>
     </section>
 
     <!-- ═══ TIMER ═══ -->
     <section class="view" id="v-timer">
       <div class="card">
-        <div class="pad" style="border-bottom:3px solid var(--ink)">
+        <div class="pad" style="border-bottom:1px solid var(--line)">
           <h1 class="secT" style="margin:0">Koch-Timer</h1>
           <p class="subT" style="margin:0">Schritt-Timer aus deinem Rezept. Tippen zum Starten, nochmal tippen zum Stoppen.</p>
         </div>
         <div id="timerList"></div>
-        <div class="pad" style="border-top:3px solid var(--ink)">
+        <div class="pad" style="border-top:1px solid var(--line)">
           <label class="subT" for="custMin">Eigener Timer (Minuten):</label>
           <div class="row" style="display:flex;gap:10px;align-items:center">
             <input id="custMin" type="number" min="1" max="180" value="5"
-              style="flex:1;min-height:58px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:22px;padding:6px 12px">
+              style="flex:1;min-height:58px;border:1px solid var(--line2);border-radius:12px;font:inherit;font-size:22px;padding:6px 12px">
             <button class="action dark" style="width:auto;margin-top:0;min-width:130px" onclick="startCustom()">Starten</button>
           </div>
         </div>
@@ -205,10 +207,10 @@ input.filehidden{display:none}
           <textarea id="rxIng" placeholder="Zutaten (eine Zeile je Zutat)&#10;z. B.:&#10;200 g Mehl&#10;2 Eier"></textarea>
           <textarea id="rxSteps" placeholder="Zubereitung (Schritte)"></textarea>
         </div>
-        <button class="action dark" onclick="saveMyRx()">💾 Rezept speichern</button>
+        <button class="action dark" onclick="saveMyRx()">Rezept speichern</button>
       </div>
       <div class="card">
-        <div class="pad" style="border-bottom:3px solid var(--ink)"><h2 class="secT" style="margin:0">Gespeichert (<span id="myCnt">0</span>)</h2></div>
+        <div class="pad" style="border-bottom:1px solid var(--line)"><h2 class="secT" style="margin:0">Gespeichert (<span id="myCnt">0</span>)</h2></div>
         <div id="myRxList"></div>
       </div>
     </section>
@@ -219,17 +221,17 @@ input.filehidden{display:none}
         <h1 class="secT">Mein Gericht fotografieren</h1>
         <p class="subT">Foto machen oder wählen, kurz beschriften – es bleibt auf deinem Gerät gespeichert.</p>
         <div class="photoSlot" id="slot" onclick="document.getElementById('cam').click()">
-          <span style="font-size:44px">📷</span>
+          
           <span>Tippen: Foto machen</span>
         </div>
         <input type="file" id="cam" class="filehidden" accept="image/*" capture="environment">
         <input id="fotoName" placeholder="Name des Gerichts (optional)" aria-label="Name des Gerichts"
-          style="width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:20px;padding:10px 14px;margin-top:14px">
-        <button class="action dark" id="saveFoto" style="display:none" onclick="saveFoto()">💾 Foto in die Galerie</button>
+          style="width:100%;min-height:58px;border:1px solid var(--line2);border-radius:12px;font:inherit;font-size:20px;padding:10px 14px;margin-top:14px">
+        <button class="action dark" id="saveFoto" style="display:none" onclick="saveFoto()">Foto in die Galerie</button>
         <button class="action red" id="discardFoto" style="display:none" onclick="discardFoto()">↩️ Verwerfen</button>
       </div>
       <div class="card">
-        <div class="pad" style="border-bottom:3px solid var(--ink)">
+        <div class="pad" style="border-bottom:1px solid var(--line)">
           <h2 class="secT" style="margin:0">Meine Galerie (<span id="galCnt">0</span>)</h2>
         </div>
         <div class="gallery" id="galGrid"></div>
@@ -241,7 +243,7 @@ input.filehidden{display:none}
       <div class="card pad">
         <h1 class="secT">Einkauf</h1>
         <p class="subT">Wochenplaner sammelt → hier bestellen. Bestehender Korb-Knopf unten.</p>
-        <button class="action dark" onclick="go('week')">📅 Zur Wochenplanung</button>
+        <button class="action dark" onclick="go('week')">Zur Wochenplanung</button>
         <p class="subT" style="margin-top:18px">Hinweis: Der Warenkorb unten gehört zur Einkaufsansicht der Lesemodus-Vorversion.</p>
       </div>
     </section>
@@ -251,16 +253,14 @@ input.filehidden{display:none}
         <h1 class="secT">Dein Netzwerk</h1>
         <p class="subT">Köche und Lieferanten – die du kennst, folgst oder kontaktierst. Alles auf deinem Gerät, offline.</p>
       </div>
-      <div class="card">
-        <div class="pad" style="border-bottom:3px solid var(--ink);display:flex;gap:10px;flex-wrap:wrap">
-          <button class="action dark" style="margin:0;flex:1;min-width:120px" onclick="netzTab('koche')">👨‍🍳 Köche</button>
-          <button class="action" style="margin:0;flex:1;min-width:120px" onclick="netzTab('lieferanten')">🚚 Lieferanten</button>
-          <button class="action gold" style="margin:0;flex:1;min-width:120px" onclick="netzTab('fragen')">💬 Nachfragen</button>
-        </div>
+      <div class="ntabs" role="tablist" aria-label="Netzwerk-Bereich">
+        <button role="tab" aria-selected="true" data-nt="koche" onclick="netzTab('koche')">Köche</button>
+        <button role="tab" aria-selected="false" data-nt="lieferanten" onclick="netzTab('lieferanten')">Lieferanten</button>
+        <button role="tab" aria-selected="false" data-nt="fragen" onclick="netzTab('fragen')">Fragen</button>
       </div>
       <div id="netzBody"></div>
       <div class="card pad">
-        <button class="action dark" onclick="netzAdd()">➕ Neuer Eintrag</button>
+        <button class="action" onclick="netzAdd()">Neuer Eintrag</button>
       </div>
     </section>
 
@@ -273,7 +273,7 @@ input.filehidden{display:none}
 /* ================= CORE ================= */
 function go(v){
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
-  document.querySelectorAll('.tb').forEach(function(t){t.classList.toggle('on',t.dataset.v===v);});
+  document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===v;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   window.scrollTo({top:0});
 }
 document.querySelectorAll('.tb').forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
@@ -328,8 +328,10 @@ function todayUpdate(){
   var dNames=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
   var today=dNames[new Date().getDay()];
   var dish=w[today];
+  var dEl=document.getElementById('todayDate');
+  if(dEl)dEl.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('todayPlan').textContent=
-    new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · '+(dish||'frei – Wochenplaner füllen!');
+    dish?('Heute auf dem Plan: '+dish):'Noch nichts geplant. Füll den Wochenplaner, dann steht hier dein Tagesgericht.';
 }
 function collectWeek(){
   var w=loadWeek(),items={},cnt=0;
@@ -405,7 +407,7 @@ function renderBook(){
     return '<div class="myRx"><div class="rx">'+r.name+'</div>'+
       '<div class="mt">'+r.date+'</div><div class="ing">'+(r.ing||'—')+'</div>'+
       (r.steps?'<div class="ing">'+r.steps+'</div>':'')+
-      '<button class="action red" style="min-height:52px;margin-top:10px" onclick="delRx('+i+')">🗑️ Löschen</button></div>';
+      '<button class="action red" style="min-height:52px;margin-top:10px" onclick="delRx('+i+')">Löschen</button></div>';
   }).join('')||'<div class="pad subT">Noch keine eigenen Rezepte.</div>';
 }
 function saveMyRx(){
@@ -419,7 +421,7 @@ function saveMyRx(){
   document.getElementById('rxName').value='';
   document.getElementById('rxIng').value='';
   document.getElementById('rxSteps').value='';
-  renderBook();toast('💾 „'+n+'" gespeichert ✓');
+  renderBook();toast('„'+n+'" gespeichert');
 }
 function delRx(i){
   var b=loadBook();b.splice(i,1);
@@ -436,7 +438,7 @@ function renderGal(){
   document.getElementById('galGrid').innerHTML=g.map(function(f,i){
     return '<div class="gcard"><img src="'+f.src+'" alt=""><div class="gn">'+f.name+'</div>'+
       '<div class="gd">'+f.date+'</div>'+
-      '<button class="action red" style="min-height:44px;margin:8px" onclick="delFoto('+i+')">🗑️</button></div>';
+      '<button class="action red" style="min-height:44px;margin:8px" onclick="delFoto('+i+')"></button></div>';
   }).join('')||'<div class="pad subT">Noch keine Fotos. Photographieren wie oben!</div>';
 }
 document.getElementById('cam').onchange=function(e){
@@ -471,7 +473,7 @@ function saveFoto(){
 function discardFoto(){
   pendFoto=null;
   var slot=document.getElementById('slot');
-  slot.innerHTML='<span style="font-size:44px">📷</span><span>Tippen: Foto machen</span>';
+  slot.innerHTML='<span>Tippen: Foto machen</span>';
   document.getElementById('saveFoto').style.display='none';
   document.getElementById('discardFoto').style.display='none';
   document.getElementById('fotoName').value='';
