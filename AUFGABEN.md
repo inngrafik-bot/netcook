@@ -39,7 +39,9 @@ Markt: DACH-Raum von Beginn an. Preise der Lieferanten nur auf Anfrage.
 
 - [x] 1 · Rollen Koch / Lieferant, Lieferantenprofil (Sortiment, Liefergebiet, Zertifikate, Website), Kontakt per WhatsApp-Link
 - [x] 2 · Rezepte und Ideen veröffentlichen, mit Suche, Stichwörtern und Melden-Funktion (ab 3 Meldungen automatisch ausgeblendet; Meldungen im Supabase-Dashboard, Tabelle meldungen)
-- [ ] 3 · Produktkatalog der Lieferanten (Produkt, Einheit, Mindestmenge, Lieferzeit, Liefergebiet, „zuletzt aktualisiert“); Suche „Wer hat X?“
-- [ ] 4 · Anfrage an Lieferanten aus der Suche (Preis/Lieferzeit auf Anfrage)
+- [x] 3 · Produktkatalog der Lieferanten (Produkt, Einheit, Mindestmenge, Lieferzeit, Liefergebiet, „zuletzt aktualisiert“); Suche „Wer hat X?“ (Reiter Einkauf)
+- [x] 4 · Anfrage an Lieferanten aus der Suche – vorerst per WhatsApp mit vorausgefüllter Nachricht
+- [ ] Moderationsansicht für gemeldete Beiträge (statt Supabase-Dashboard)
+- [ ] Lieferanten ohne WhatsApp: Anfrage per Mail über Server (Edge Function), damit keine Adressen offengelegt werden
 - [ ] 5 · Eigener Chat nur bei nachgewiesenem Bedarf
 - [ ] Vor Start: Impressum, Datenschutzerklärung (inkl. WhatsApp-Nummern), AVV mit Supabase, rechtliche Prüfung Vermittlerrolle

@@ -144,6 +144,7 @@
       if (r.error) say('Profil konnte nicht geladen werden');
       myProfile = r.data;
       renderKonto();
+      melden();
       if (window.NET_TAB === 'k' || window.NET_TAB === 'l') window.netzRender();
     });
   }
@@ -168,7 +169,7 @@
     if (row.website && !/^https:\/\/\S+$/.test(row.website)) { say('Website bitte mit https:// angeben'); return; }
     sb.from('profiles').upsert(row).select().single().then(function (r) {
       if (r.error) { say('Speichern fehlgeschlagen: ' + r.error.message); return; }
-      myProfile = r.data; formRolle = null; draft = {}; editing = false; renderKonto(); say('Profil gespeichert ✓');
+      myProfile = r.data; formRolle = null; draft = {}; editing = false; renderKonto(); say('Profil gespeichert ✓'); melden();
       if (window.NET_TAB === 'k' || window.NET_TAB === 'l') window.netzRender();
     });
   }
@@ -257,7 +258,7 @@
     sb: sb,
     session: function () { return session; },
     profil: function () { return myProfile; },
-    beiAnmeldung: function (fn) { hoerer.push(fn); },
+    beiAnmeldung: function (fn) { hoerer.push(fn); if (session) setTimeout(function () { fn(session); }, 0); },
     zumKonto: function () { if (typeof window.go === 'function') window.go('netz'); acct.scrollIntoView({ behavior: 'smooth' }); }
   };
   function melden() { hoerer.forEach(function (fn) { try { fn(session); } catch (e) {} }); }

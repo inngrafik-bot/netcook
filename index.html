@@ -246,12 +246,7 @@ input.filehidden{display:none}
 
     <!-- ═══ SHOP (Shortcut) ═══ -->
     <section class="view" id="v-shop">
-      <div class="card pad">
-        <h1 class="secT">Einkauf</h1>
-        <p class="subT">Wochenplaner sammelt → hier bestellen. Bestehender Korb-Knopf unten.</p>
-        <button class="action dark" onclick="go('week')">Zur Wochenplanung</button>
-        <p class="subT" style="margin-top:18px">Hinweis: Der Warenkorb unten gehört zur Einkaufsansicht der Lesemodus-Vorversion.</p>
-      </div>
+      <div id="produktRoot"></div>
     </section>
   
     <section class="view" id="v-netz">
@@ -608,5 +603,6 @@ netzRender();
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script src="js/netz-online.js"></script>
 <script src="js/beitraege.js"></script>
+<script src="js/produkte.js"></script>
 </body>
 </html>
