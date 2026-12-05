@@ -3,12 +3,12 @@
    - HTML: zuerst Netz, sonst Cache (damit Updates sofort ankommen)
    - Eigene statische Dateien: Cache, im Hintergrund aktualisieren
    - Supabase und andere fremde Adressen: nie cachen (Daten und Anmeldung immer frisch) */
-const VERSION = 'netcook-2026-12-05-k';
+const VERSION = 'netcook-2026-12-05-l';
 const HUELLE = [
   './', './index.html', './impressum.html', './datenschutz.html', './nutzungsbedingungen.html', './manifest.json',
-  './css/theme-b.css?v=20261205k', './css/rechtliches.css?v=20261205k',
-  './js/config.js?v=20261205k', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js?v=20261205k', './js/melden.js?v=20261205k', './js/netz-online.js?v=20261205k', './js/mitteilungen.js?v=20261205k',
-  './js/beitraege.js?v=20261205k', './js/produkte.js?v=20261205k', './js/start.js?v=20261205k', './js/marke.js?v=20261205k', './js/moderation.js?v=20261205k', './js/kalkulation.js?v=20261205k', './js/haccp.js?v=20261205k', './js/jobs.js?v=20261205k', './js/dienstplan.js?v=20261205k',
+  './css/theme-b.css?v=20261205l', './css/rechtliches.css?v=20261205l',
+  './js/config.js?v=20261205l', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js?v=20261205l', './js/melden.js?v=20261205l', './js/netz-online.js?v=20261205l', './js/mitteilungen.js?v=20261205l',
+  './js/beitraege.js?v=20261205l', './js/produkte.js?v=20261205l', './js/start.js?v=20261205l', './js/messung.js?v=20261205l', './js/marke.js?v=20261205l', './js/moderation.js?v=20261205l', './js/kalkulation.js?v=20261205l', './js/haccp.js?v=20261205l', './js/jobs.js?v=20261205l', './js/dienstplan.js?v=20261205l',
   './fonts/inter-latin-wght-normal.woff2', './fonts/fraunces-latin-wght-normal.woff2',
   './icons/netcook-192.png', './icons/netcook-512.png', './icons/netcook-180.png', './icons/favicon-32.png', './icons/favicon-16.png', './icons/logo-mark-96.png', './icons/logo-siegel-480.png'
 ];

@@ -56,6 +56,11 @@
       el('button', { class: 'action', style: 'width:auto;padding:0 1.3rem', text: 'Zurück zum Netzwerk', onclick: function () { window.go('netz'); } })
     ]));
     if (!istAdmin) { root.appendChild(el('p', { class: 'subT', text: 'Kein Zugriff.' })); return; }
+    if (window.NETCOOK_MESSUNG && window.NETCOOK_MESSUNG.statistik) {
+      var stat = el('div', {}), statKarte = el('details', { class: 'card pad' }, [el('summary', { class: 'secT', style: 'cursor:pointer;font-size:1.3rem', text: 'Beta-Statistik' }), stat]);
+      statKarte.addEventListener('toggle', function () { if (statKarte.open) window.NETCOOK_MESSUNG.statistik(stat); });
+      root.appendChild(statKarte);
+    }
     var liste = el('div', {}); root.appendChild(liste);
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
     N.sb.from('meldungen').select('id,art,beitrag,ziel,melder,grund,notiz,created_at').order('created_at', { ascending: false }).limit(500).then(function (r) {

@@ -254,7 +254,7 @@
       if (btn) btn.textContent = 'Wird veröffentlicht …';
       return N.sb.from('beitraege').insert(row).then(function (r) {
         if (r.error) { bilderLoeschen(pfade); throw r.error; }
-        fotosLeeren(); formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden();
+        fotosLeeren(); formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden(); if (window.NETCOOK_MESSUNG) window.NETCOOK_MESSUNG.zaehle('beitrag_neu');
       });
     }).catch(function () {
       if (btn) { btn.disabled = false; btn.textContent = 'Veröffentlichen'; }

@@ -167,7 +167,7 @@
       N.abfrage(function () { return N.sb.from('jobs').insert(row).select().single(); }).then(function (r) {
         btn.disabled = false;
         if (r.error) { say('Veröffentlichen fehlgeschlagen'); return; }
-        formOffen = false; filter.art = row.art; offen[r.data.id] = true; say('Anzeige veröffentlicht ✓'); zeichnen(); laden();
+        formOffen = false; filter.art = row.art; offen[r.data.id] = true; say('Anzeige veröffentlicht ✓'); if (window.NETCOOK_MESSUNG) window.NETCOOK_MESSUNG.zaehle('job_neu'); zeichnen(); laden();
       });
     } });
     f.appendChild(btn);
