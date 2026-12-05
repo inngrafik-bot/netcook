@@ -3,12 +3,12 @@
    - HTML: zuerst Netz, sonst Cache (damit Updates sofort ankommen)
    - Eigene statische Dateien: Cache, im Hintergrund aktualisieren
    - Supabase und andere fremde Adressen: nie cachen (Daten und Anmeldung immer frisch) */
-const VERSION = 'netcook-2026-12-05-g';
+const VERSION = 'netcook-2026-12-05-h';
 const HUELLE = [
   './', './index.html', './impressum.html', './datenschutz.html', './manifest.json',
   './css/theme-b.css', './css/rechtliches.css',
   './js/config.js', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js', './js/netz-online.js',
-  './js/beitraege.js', './js/produkte.js', './js/start.js', './js/moderation.js', './js/kalkulation.js', './js/haccp.js', './js/jobs.js',
+  './js/beitraege.js', './js/produkte.js', './js/start.js', './js/marke.js', './js/moderation.js', './js/kalkulation.js', './js/haccp.js', './js/jobs.js',
   './fonts/inter-latin-wght-normal.woff2', './fonts/fraunces-latin-wght-normal.woff2',
   './icons/netcook-192.png', './icons/netcook-512.png', './icons/netcook-180.png', './icons/favicon-32.png', './icons/favicon-16.png', './icons/logo-mark-96.png', './icons/logo-siegel-480.png'
 ];
