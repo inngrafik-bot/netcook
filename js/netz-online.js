@@ -198,7 +198,7 @@
     clear(box);
     box.appendChild(el('p', { class: 'subT', style: 'margin:.8rem 0 0;padding:.8rem 1rem;border-radius:10px;background:var(--greenbg);color:var(--ink)' }, [
       el('strong', { text: 'Link ist unterwegs an ' + mail + '. ' }),
-      'Öffne die Mail „Dein Anmelde-Link für Netcook“ (Absender: Netcook) und tippe einmal auf „Jetzt anmelden“. Bei Gmail landet sie oft unter „Benachrichtigungen“ oder im Spam. Der Link gilt eine Stunde und nur einmal.'
+      'Öffne die neueste Mail „Dein Netcook-Anmelde-Link“ (Absender: Netcook) und tippe einmal auf „Jetzt anmelden“. Bei Gmail landet sie oft unter „Benachrichtigungen“ oder im Spam. Der Link gilt eine Stunde und nur einmal.'
     ]));
     var btn = document.getElementById('nkSend');
     var tick = setInterval(function () {
