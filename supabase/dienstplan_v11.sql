@@ -1,0 +1,5 @@
+-- NETCOOK · Version 11: Dienstplan (eingespielt als Migration dienstplan)
+-- dienste: ein Eintrag pro Nutzer und Tag (Dienst mit Beginn/Ende/Pause, frei, Urlaub, Berufsschule, Sonstiges).
+-- Storage-Bucket dienstplaene: privat (nicht öffentlich), max. 3 MB, nur eigener Ordner <uid>/<Montag>_<zufall>.jpg.
+-- Fotos werden nur über zeitlich begrenzte Links (1 h) angezeigt.
+-- Konto löschen (Edge Function konto-loeschen, v2) entfernt auch die Dienstplan-Fotos.

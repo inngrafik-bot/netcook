@@ -227,3 +227,21 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .haccpCheck input{width:22px;height:22px;accent-color:var(--green)}
 .haccpVerwalten{margin-top:.8rem}
 .haccpVerwalten summary{cursor:pointer;font-weight:600;color:var(--green);padding:.4rem 0}
+.dienstNav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem}
+.dienstNav .kalkX{font-size:1.5rem;width:48px;height:48px}
+.dienstWoche{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.dienstWoche span{font-size:.88rem;color:var(--soft)}
+.dienstTag{display:flex;gap:.9rem;align-items:center;width:100%;min-height:56px;padding:.55rem .2rem;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dienstTag .dt1{display:flex;flex-direction:column;width:3.2rem;flex-shrink:0;font-variant-numeric:tabular-nums}
+.dienstTag .dt1 span{font-size:.78rem;color:var(--soft)}
+.dienstTag .dt2{flex:1;font-variant-numeric:tabular-nums}
+.dienstTag.frei .dt2{color:var(--soft)}
+.dienstTag.heute{background:var(--greenbg);border-radius:10px}
+.dienstTag.heute .dt1 b{color:var(--green)}
+.dienstEditor{padding:.7rem .2rem .9rem;border-bottom:1px solid var(--line)}
+.dienstZeiten{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem}
+.dienstSumme{display:flex;justify-content:space-between;padding:.8rem .2rem .2rem;font-size:1.02rem}
+.dienstFotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;margin-bottom:.8rem}
+.dienstFoto{position:relative}
+.dienstFoto img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
+.dienstFoto .kalkX{position:absolute;top:6px;right:6px;background:var(--paper2);height:36px;width:36px}

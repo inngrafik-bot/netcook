@@ -128,8 +128,8 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="css/theme-b.css?v=20261205i">
-<link rel="stylesheet" href="css/rechtliches.css?v=20261205i">
+<link rel="stylesheet" href="css/theme-b.css?v=20261205j">
+<link rel="stylesheet" href="css/rechtliches.css?v=20261205j">
 </head>
 <body data-ansicht="start">
 <div class="wrap">
@@ -179,28 +179,14 @@ input.filehidden{display:none}
           <li><button onclick="go('kalk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h6"/></svg><span class="lt">Kalkulation &amp; Allergene<span class="ls">Wareneinsatz, Preis, A–R, Einkauf</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('haccp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v2H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 13l2.2 2.2L15.5 10"/></svg><span class="lt">HACCP<span class="ls">Temperaturen, Wareneingang, Reinigung</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('jobs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="lt">Jobbörse<span class="ls">Personal finden, Stelle suchen</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
-          <li><button onclick="go('week')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lt">Wochenplaner<span class="ls" id="todayPlan">Zutaten landen im Einkauf</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+          <li><button onclick="go('week')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lt">Dienstplan<span class="ls" id="todayPlan">Deine Dienste der Woche</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
         </ul>
       </div>
     </section>
 
-    <!-- ═══ WOCHENPLANER ═══ -->
-    <section class="view" id="v-week">
-      <div class="card pad">
-        <h1 class="secT">Wochenplaner</h1>
-        <p class="subT">Für jeden Tag ein Gericht eintragen oder aus „Meine Rezepte“ wählen. Für Gerichte aus deinen Rezepten sammelt die App die Zutaten.</p>
-        <datalist id="weekRezepte"></datalist>
-        <div class="days" id="weekDays"></div>
-        <button class="action dark" onclick="collectWeek()">Einkaufsliste für die Woche</button>
-      </div>
-      <div class="card pad" id="weekListeBox" hidden>
-        <h2 class="secT">Einkaufsliste</h2>
-        <ul id="weekListe" class="einkaufListe"></ul>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-          <button class="action dark" style="width:auto;padding:0 1.3rem" onclick="shareListe()">Teilen / kopieren</button>
-          <button class="action" style="width:auto;padding:0 1.3rem" onclick="go('shop')">Lieferanten suchen</button>
-        </div>
-      </div>
+    <!-- ═══ DIENSTPLAN ═══ -->
+    <section class="view werkzeug" id="v-week">
+      <div id="dienstRoot"></div>
     </section>
 
     <!-- ═══ TIMER ═══ -->
@@ -352,59 +338,9 @@ document.getElementById('zoom').onclick=function(){
 };
 applyZoom();
 
-/* ================= WOCHENPLANER ================= */
-var WEEK=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
-function loadWeek(){try{return JSON.parse(localStorage.getItem('netcook_week'))||{};}catch(_){return{}}}
+/* ================= DATUM (Startseite) ================= */
 function buchRezepte(){try{return JSON.parse(localStorage.getItem('netcook_book'))||[];}catch(_){return[]}}
-function renderWeek(){
-  var w=loadWeek(), box=document.getElementById('weekDays'), dl=document.getElementById('weekRezepte');
-  while(dl.firstChild)dl.removeChild(dl.firstChild);
-  buchRezepte().forEach(function(r){var o=document.createElement('option');o.value=r.name;dl.appendChild(o);});
-  while(box.firstChild)box.removeChild(box.firstChild);
-  WEEK.forEach(function(d){
-    var row=document.createElement('div');row.className='day';
-    var lab=document.createElement('label');lab.className='dn';lab.textContent=d;lab.htmlFor='wk-'+d;
-    var inp=document.createElement('input');inp.className='sel';inp.id='wk-'+d;inp.setAttribute('list','weekRezepte');
-    inp.placeholder='frei';inp.value=w[d]||'';inp.maxLength=80;
-    inp.addEventListener('change',function(){var w2=loadWeek();w2[d]=inp.value.trim()||null;localStorage.setItem('netcook_week',JSON.stringify(w2));todayUpdate();});
-    row.appendChild(lab);row.appendChild(inp);box.appendChild(row);
-  });
-  todayUpdate();
-}
-function todayUpdate(){
-  var w=loadWeek();
-  var dNames=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-  var today=dNames[new Date().getDay()];
-  var dish=w[today];
-  var dEl=document.getElementById('todayDate');
-  if(dEl)dEl.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
-  var tp=document.getElementById('todayPlan');
-  if(tp)tp.textContent=dish?('Heute: '+dish):'Woche planen – Zutaten landen im Einkauf';
-}
-var WEEKLISTE=[];
-function collectWeek(){
-  var w=loadWeek(), buch=buchRezepte(), zeilen=[], ohne=[];
-  WEEK.forEach(function(d){
-    var g=w[d]; if(!g)return;
-    var r=buch.filter(function(x){return x.name.toLowerCase()===g.toLowerCase();})[0];
-    if(!r||!r.ing){ohne.push(g);return;}
-    r.ing.split('\n').map(function(z){return z.trim();}).filter(Boolean).forEach(function(z){zeilen.push(z+'  ('+d.slice(0,2)+')');});
-  });
-  WEEKLISTE=zeilen;
-  var ul=document.getElementById('weekListe'),box=document.getElementById('weekListeBox');
-  while(ul.firstChild)ul.removeChild(ul.firstChild);
-  zeilen.forEach(function(z){var li=document.createElement('li');var cb=document.createElement('input');cb.type='checkbox';var lb=document.createElement('label');lb.appendChild(cb);lb.appendChild(document.createTextNode(' '+z));li.appendChild(lb);ul.appendChild(li);});
-  if(ohne.length){var li=document.createElement('li');li.className='ohne';li.textContent='Ohne Zutatenliste (nicht in „Meine Rezepte“): '+ohne.join(', ');ul.appendChild(li);}
-  box.hidden=!(zeilen.length||ohne.length);
-  if(!zeilen.length&&!ohne.length)toast('Trag zuerst Gerichte für die Woche ein');
-  else{toast(zeilen.length+' Zutaten gesammelt');box.scrollIntoView({behavior:'smooth'});}
-}
-function shareListe(){
-  var t='Einkaufsliste Netcook\n'+WEEKLISTE.map(function(z){return '• '+z;}).join('\n');
-  if(navigator.share){navigator.share({title:'Einkaufsliste',text:t}).catch(function(){});}
-  else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Liste kopiert');},function(){toast('Kopieren nicht möglich');});}
-}
-renderWeek();
+(function(){var dEl=document.getElementById('todayDate');if(dEl)dEl.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});})();
 
 /* ================= TIMER ================= */
 var STEPS=[];
@@ -551,18 +487,19 @@ function netzTab(t){}
 function netzAdd(){}
 
 </script>
-<script src="js/config.js?v=20261205i"></script>
+<script src="js/config.js?v=20261205j"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
-<script src="js/meine-rezepte.js?v=20261205i"></script>
-<script src="js/netz-online.js?v=20261205i"></script>
-<script src="js/beitraege.js?v=20261205i"></script>
-<script src="js/produkte.js?v=20261205i"></script>
-<script src="js/start.js?v=20261205i"></script>
-<script src="js/marke.js?v=20261205i"></script>
-<script src="js/moderation.js?v=20261205i"></script>
-<script src="js/kalkulation.js?v=20261205i"></script>
-<script src="js/haccp.js?v=20261205i"></script>
-<script src="js/jobs.js?v=20261205i"></script>
+<script src="js/meine-rezepte.js?v=20261205j"></script>
+<script src="js/netz-online.js?v=20261205j"></script>
+<script src="js/beitraege.js?v=20261205j"></script>
+<script src="js/produkte.js?v=20261205j"></script>
+<script src="js/start.js?v=20261205j"></script>
+<script src="js/marke.js?v=20261205j"></script>
+<script src="js/moderation.js?v=20261205j"></script>
+<script src="js/kalkulation.js?v=20261205j"></script>
+<script src="js/haccp.js?v=20261205j"></script>
+<script src="js/jobs.js?v=20261205j"></script>
+<script src="js/dienstplan.js?v=20261205j"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

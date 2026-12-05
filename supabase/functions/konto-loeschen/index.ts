@@ -1,5 +1,5 @@
 // Netcook · Eigenes Konto vollständig löschen (DSGVO Art. 17)
-// Löscht Fotos im Storage und danach den Auth-Nutzer; Profil, Beiträge, Produkte,
+// Löscht Fotos im Storage (Beitragsbilder, Dienstplan-Fotos) und danach den Auth-Nutzer; Profil, Beiträge, Produkte,
 // Meldungen und Zähler hängen per "on delete cascade" daran und werden mitgelöscht.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { antwort, cors, nutzerClient } from '../_shared/basis.ts'
@@ -21,11 +21,13 @@ Deno.serve(async (req) => {
 
     const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', adminKey(), { auth: { persistSession: false } })
     // Fotos im eigenen Ordner entfernen (in Seiten zu je 100)
-    for (let runde = 0; runde < 50; runde++) {
-      const { data: dateien, error } = await admin.storage.from('beitragsbilder').list(user.id, { limit: 100 })
-      if (error || !dateien || !dateien.length) break
-      await admin.storage.from('beitragsbilder').remove(dateien.map((d) => `${user.id}/${d.name}`))
-      if (dateien.length < 100) break
+    for (const bucket of ['beitragsbilder', 'dienstplaene']) {
+      for (let runde = 0; runde < 50; runde++) {
+        const { data: dateien, error } = await admin.storage.from(bucket).list(user.id, { limit: 100 })
+        if (error || !dateien || !dateien.length) break
+        await admin.storage.from(bucket).remove(dateien.map((d) => `${user.id}/${d.name}`))
+        if (dateien.length < 100) break
+      }
     }
     const { error } = await admin.auth.admin.deleteUser(user.id)
     if (error) { console.error(error); return antwort({ fehler: 'loeschen', text: 'Das Konto konnte nicht gelöscht werden. Bitte melde dich beim Betreiber.' }, 500) }
