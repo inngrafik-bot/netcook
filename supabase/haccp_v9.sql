@@ -1,0 +1,6 @@
+-- NETCOOK · Version 9: HACCP (eingespielt als Migrationen haccp, haccp_kein_update)
+-- haccp_punkte: eigene Messpunkte mit Grenzwerten (min_c/max_c).
+-- haccp_eintraege: Temperatur, Wareneingang, Reinigung mit Kürzel und Zeitstempel.
+--   Kein UPDATE (Nachvollziehbarkeit), Löschen nur 12 h nach Anlage,
+--   Zeitpunkt höchstens 2 Tage zurück (kein nachträgliches Erfinden ganzer Monate).
+-- Alles nur für den Besitzer lesbar (RLS), wird mit dem Konto gelöscht.
