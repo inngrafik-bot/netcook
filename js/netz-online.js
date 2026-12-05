@@ -80,9 +80,9 @@
       return;
     }
     if (!session) {
-      acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Link, ein Passwort brauchst du nicht.' }));
+      acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Code per Mail, ein Passwort brauchst du nicht. Danach bleibst du auf diesem Gerät angemeldet.' }));
       acct.appendChild(field('E-Mail', 'nkMail', '', { type: 'email', max: 200, ph: 'name@restaurant.at' }));
-      acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Anmelde-Link schicken', onclick: sendLink }));
+      acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Code per Mail schicken', onclick: sendLink }));
       acct.appendChild(el('div', { id: 'nkHinweis', 'aria-live': 'polite' }));
       return;
     }
@@ -177,18 +177,18 @@
     var mail = val('nkMail');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { say('Bitte gültige E-Mail eintippen'); return; }
     var rest = Math.ceil((sperreBis - Date.now()) / 1000);
-    if (rest > 0) { say('Link ist unterwegs. Neuer Link in ' + rest + ' Sekunden möglich.'); return; }
+    if (rest > 0) { say('Mail ist unterwegs. Neuer Code in ' + rest + ' Sekunden möglich.'); return; }
     var btn = document.getElementById('nkSend');
     if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet …'; }
     sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } })
       .then(function (r) {
         if (r.error) {
           say(fehlerText(r.error));
-          if (btn) { btn.disabled = false; btn.textContent = 'Anmelde-Link schicken'; }
+          if (btn) { btn.disabled = false; btn.textContent = 'Code per Mail schicken'; }
           return;
         }
         sperreBis = Date.now() + 60000;
-        say('Link verschickt – schau in dein Postfach');
+        say('Mail verschickt – Code aus dem Betreff eingeben');
         zeigeGesendet(mail);
       });
   }
@@ -196,17 +196,41 @@
     var box = document.getElementById('nkHinweis');
     if (!box) return;
     clear(box);
-    box.appendChild(el('p', { class: 'subT', style: 'margin:.8rem 0 0;padding:.8rem 1rem;border-radius:10px;background:var(--greenbg);color:var(--ink)' }, [
-      el('strong', { text: 'Link ist unterwegs an ' + mail + '. ' }),
-      'Öffne die neueste Mail „Dein Netcook-Anmelde-Link“ (Absender: Netcook) und tippe einmal auf „Jetzt anmelden“. Bei Gmail landet sie oft unter „Benachrichtigungen“ oder im Spam. Der Link gilt eine Stunde und nur einmal.'
+    box.appendChild(el('p', { class: 'subT', style: 'margin:.8rem 0 .6rem;padding:.8rem 1rem;border-radius:10px;background:var(--greenbg);color:var(--ink)' }, [
+      el('strong', { text: 'Mail ist unterwegs an ' + mail + '. ' }),
+      'Gib den Code aus dem Betreff hier ein – so bleibst du genau in diesem Browser bzw. in der App angemeldet. Die Mail landet manchmal im Spam.'
     ]));
+    var code = el('input', { id: 'nkCode', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '10', placeholder: '8-stelliger Code', 'aria-label': 'Anmelde-Code aus der Mail' });
+    code.style.cssText = 'width:100%;min-height:52px;padding:8px 14px;box-sizing:border-box;font-size:1.4rem;letter-spacing:.25em;text-align:center;border:1px solid var(--line2);border-radius:10px;background:var(--paper2)';
+    var ok = el('button', { class: 'action dark', id: 'nkCodeOk', text: 'Mit Code anmelden', onclick: function () { codePruefen(mail); } });
+    code.addEventListener('keydown', function (e) { if (e.key === 'Enter') codePruefen(mail); });
+    code.addEventListener('input', function () { var z = code.value.replace(/\D/g, ''); if (z !== code.value) code.value = z; if (z.length === 8) codePruefen(mail); });
+    box.appendChild(code); box.appendChild(ok);
+    box.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem;margin-top:.5rem', text: 'Alternativ: auf „Jetzt anmelden“ in der Mail tippen. Am iPhone öffnet sich der Link aber oft in einem anderen Browser – dann bist du hier nicht angemeldet.' }));
+    setTimeout(function () { try { code.focus(); } catch (e) {} }, 100);
     var btn = document.getElementById('nkSend');
     var tick = setInterval(function () {
       var rest = Math.ceil((sperreBis - Date.now()) / 1000);
       if (!btn || !document.body.contains(btn)) { clearInterval(tick); return; }
-      if (rest > 0) { btn.disabled = true; btn.textContent = 'Neuer Link in ' + rest + ' s'; }
-      else { btn.disabled = false; btn.textContent = 'Neuen Link schicken'; clearInterval(tick); }
+      if (rest > 0) { btn.disabled = true; btn.textContent = 'Neuer Code in ' + rest + ' s'; }
+      else { btn.disabled = false; btn.textContent = 'Neuen Code schicken'; clearInterval(tick); }
     }, 1000);
+  }
+
+
+  function codePruefen(mail) {
+    var feld = document.getElementById('nkCode'), btn = document.getElementById('nkCodeOk');
+    var token = (feld && feld.value || '').replace(/\D/g, '');
+    if (token.length < 6) { say('Bitte den Code aus der Mail eingeben'); return; }
+    if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Wird geprüft …'; }
+    sb.auth.verifyOtp({ email: mail, token: token, type: 'email' }).then(function (r) {
+      if (r.error) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Mit Code anmelden'; }
+        say(/expired|invalid|otp/i.test(r.error.message || '') ? 'Der Code stimmt nicht oder ist abgelaufen. Nimm den Code aus der neuesten Mail.' : fehlerText(r.error));
+        return;
+      }
+      say('Du bist angemeldet ✓');
+    });
   }
 
   // Fehler aus dem Link selbst (z.B. abgelaufen) erkennen und erklären
@@ -280,7 +304,7 @@
     }).then(function (r) {
         clear(card);
         if (r.error) { card.appendChild(fehlerBox(r)); return; }
-        if (!r.data.length) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Noch keine Lieferanten im Netzwerk.' : 'Noch keine sichtbaren Profile. Mach dein eigenes sichtbar!' })); return; }
+        if (!r.data || !r.data.length) { card.appendChild(el('p', { class: 'subT', text: lief ? 'Noch keine Lieferanten im Netzwerk.' : 'Noch keine sichtbaren Profile. Mach dein eigenes sichtbar!' })); return; }
         r.data.forEach(function (k) {
           var title = lief ? (k.betrieb || k.name || 'Ohne Namen') : (k.name || 'Ohne Namen');
           var ortLand = [k.ort, LAND[k.land]].filter(Boolean).join(', ');
