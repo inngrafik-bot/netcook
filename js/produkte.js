@@ -213,7 +213,7 @@
       liefertage: v('fTage'), herkunft: v('fHerk'), notiz: v('fNotiz'), bio: document.getElementById('fBio').checked };
     var req = id ? N.sb.from('produkte').update(row).eq('id', id) : N.sb.from('produkte').insert(row);
     req.then(function (r) {
-      if (r.error) { say('Speichern fehlgeschlagen: ' + r.error.message); return; }
+      if (r.error) { say('Speichern fehlgeschlagen. Bitte prüfe deine Eingaben und versuch es noch einmal.'); return; }
       bearbeite = null; say('Gespeichert ✓'); renderSortiment(); laden();
     });
   }

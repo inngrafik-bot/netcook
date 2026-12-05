@@ -57,7 +57,8 @@
     if (!session) {
       acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Link, ein Passwort brauchst du nicht.' }));
       acct.appendChild(field('E-Mail', 'nkMail', '', { type: 'email', max: 200, ph: 'name@restaurant.at' }));
-      acct.appendChild(el('button', { class: 'action dark', text: 'Anmelde-Link schicken', onclick: sendLink }));
+      acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Anmelde-Link schicken', onclick: sendLink }));
+      acct.appendChild(el('div', { id: 'nkHinweis', 'aria-live': 'polite' }));
       return;
     }
 
@@ -131,12 +132,71 @@
     return t;
   }
 
+  /* Supabase-Fehler verständlich auf Deutsch */
+  function fehlerText(err) {
+    var m = (err && (err.message || err.error_description)) || '';
+    var code = err && (err.code || err.error_code || err.status);
+    var sek = (m.match(/after (\d+) seconds?/) || [])[1];
+    if (sek || code === 429 || /rate limit|too many/i.test(m))
+      return sek ? 'Bitte warte noch ' + sek + ' Sekunden, bevor du einen neuen Link anforderst.'
+                 : 'Es wurden gerade zu viele Links angefordert. Bitte versuch es in ein paar Minuten noch einmal.';
+    if (/signups? not allowed|signup.*disabled/i.test(m)) return 'Neue Anmeldungen sind gerade nicht möglich.';
+    if (/expired|invalid.*(token|link)|otp_expired|access_denied/i.test(m)) return 'Der Anmelde-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.';
+    if (/email address .*invalid|invalid email|unable to validate email/i.test(m)) return 'Diese E-Mail-Adresse ist ungültig.';
+    if (/fetch|network|failed to fetch/i.test(m)) return 'Keine Verbindung. Prüf deine Internetverbindung und versuch es noch einmal.';
+    return 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.';
+  }
+
+  var sperreBis = 0;
   function sendLink() {
     var mail = val('nkMail');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { say('Bitte gültige E-Mail eintippen'); return; }
+    var rest = Math.ceil((sperreBis - Date.now()) / 1000);
+    if (rest > 0) { say('Link ist unterwegs. Neuer Link in ' + rest + ' Sekunden möglich.'); return; }
+    var btn = document.getElementById('nkSend');
+    if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet …'; }
     sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } })
-      .then(function (r) { say(r.error ? 'Fehler: ' + r.error.message : 'Link verschickt – schau in dein Postfach'); });
+      .then(function (r) {
+        if (r.error) {
+          say(fehlerText(r.error));
+          if (btn) { btn.disabled = false; btn.textContent = 'Anmelde-Link schicken'; }
+          return;
+        }
+        sperreBis = Date.now() + 60000;
+        say('Link verschickt – schau in dein Postfach');
+        zeigeGesendet(mail);
+      });
   }
+  function zeigeGesendet(mail) {
+    var box = document.getElementById('nkHinweis');
+    if (!box) return;
+    clear(box);
+    box.appendChild(el('p', { class: 'subT', style: 'margin:.8rem 0 0;padding:.8rem 1rem;border-radius:10px;background:var(--greenbg);color:var(--ink)' }, [
+      el('strong', { text: 'Link ist unterwegs an ' + mail + '. ' }),
+      'Öffne die Mail „Dein Anmelde-Link für Netcook“ und tippe einmal auf den Link. Bei Gmail landet sie oft unter „Benachrichtigungen“ oder im Spam. Der Link gilt eine Stunde und nur einmal.'
+    ]));
+    var btn = document.getElementById('nkSend');
+    var tick = setInterval(function () {
+      var rest = Math.ceil((sperreBis - Date.now()) / 1000);
+      if (!btn || !document.body.contains(btn)) { clearInterval(tick); return; }
+      if (rest > 0) { btn.disabled = true; btn.textContent = 'Neuer Link in ' + rest + ' s'; }
+      else { btn.disabled = false; btn.textContent = 'Neuen Link schicken'; clearInterval(tick); }
+    }, 1000);
+  }
+
+  // Fehler aus dem Link selbst (z.B. abgelaufen) erkennen und erklären
+  (function linkFehler() {
+    var h = location.hash || '', q = location.search || '';
+    var src = h.indexOf('error') >= 0 ? h.slice(1) : (q.indexOf('error') >= 0 ? q.slice(1) : '');
+    if (!src) return;
+    var p = {}; src.split('&').forEach(function (kv) { var a = kv.split('='); p[decodeURIComponent(a[0])] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); });
+    if (!p.error && !p.error_code) return;
+    setTimeout(function () {
+      say(fehlerText({ message: (p.error_code || '') + ' ' + (p.error_description || p.error), code: p.error_code }));
+      if (typeof window.go === 'function') window.go('netz');
+    }, 400);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  })();
 
   function loadProfile() {
     if (!session) { myProfile = null; renderKonto(); return; }
@@ -168,7 +228,7 @@
     if (row.whatsapp && !/^\+[1-9][0-9]{7,14}$/.test(row.whatsapp)) { say('WhatsApp-Nummer bitte mit Ländervorwahl, z.B. +43 664 1234567'); return; }
     if (row.website && !/^https:\/\/\S+$/.test(row.website)) { say('Website bitte mit https:// angeben'); return; }
     sb.from('profiles').upsert(row).select().single().then(function (r) {
-      if (r.error) { say('Speichern fehlgeschlagen: ' + r.error.message); return; }
+      if (r.error) { say('Speichern fehlgeschlagen. ' + fehlerText(r.error)); return; }
       myProfile = r.data; formRolle = null; draft = {}; editing = false; renderKonto(); say('Profil gespeichert ✓'); melden();
       if (window.NET_TAB === 'k' || window.NET_TAB === 'l') window.netzRender();
     });

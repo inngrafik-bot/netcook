@@ -106,7 +106,7 @@
       if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
     }
     N.sb.from('beitraege').insert(row).then(function (r) {
-      if (r.error) { say('Veröffentlichen fehlgeschlagen: ' + r.error.message); return; }
+      if (r.error) { say('Veröffentlichen fehlgeschlagen. Bitte prüfe deine Eingaben und versuch es noch einmal.'); return; }
       formOffen = false; renderKopf(); say('Veröffentlicht ✓'); laden();
     });
   }
