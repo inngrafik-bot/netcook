@@ -245,3 +245,8 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .dienstFoto{position:relative}
 .dienstFoto img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
 .dienstFoto .kalkX{position:absolute;top:6px;right:6px;background:var(--paper2);height:36px;width:36px}
+.meldeBox{margin-top:.4rem}
+.meldeLink{background:none;border:0;padding:.5rem 0;min-height:36px;font:inherit;font-size:.82rem;color:var(--soft);text-decoration:underline;cursor:pointer}
+.meldeLink:disabled{text-decoration:none;cursor:default}
+.meldeForm{display:flex;flex-direction:column;gap:.5rem;padding:.6rem 0}
+.mitteilung{border-left:0;background:var(--greenbg)}

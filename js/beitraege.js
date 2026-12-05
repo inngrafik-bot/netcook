@@ -92,10 +92,12 @@
     formBox.appendChild(feld('Stichwörter (mit Komma trennen)', 'bTags', { max: 300, ph: 'Wild, Herbst, Fermentation' }));
     if (formArt === 'rezept') {
       formBox.appendChild(feld('Quelle (bei fremden Rezepten Pflicht)', 'bQuelle', { max: 300, ph: 'https://… oder Buch: Titel, Autor' }));
-      var re = el('input', { type: 'checkbox', id: 'bRechte', style: 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0' });
-      formBox.appendChild(el('label', { for: 'bRechte', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.2rem 0 .6rem;line-height:1.45' }, [re,
-        'Ich darf diesen Inhalt veröffentlichen: Es ist mein eigenes Rezept, oder ich habe die Erlaubnis bzw. habe es in eigenen Worten neu geschrieben. Die Quelle wird beim Beitrag angezeigt.']));
     }
+    var re = el('input', { type: 'checkbox', id: 'bRechte', style: 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0' });
+    formBox.appendChild(el('label', { for: 'bRechte', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.2rem 0 .6rem;line-height:1.45' }, [re,
+      formArt === 'rezept'
+        ? 'Ich darf diesen Inhalt veröffentlichen: Es ist mein eigenes Rezept, oder ich habe die Erlaubnis bzw. habe es in eigenen Worten neu geschrieben. Fotos habe ich selbst gemacht oder darf sie verwenden. Die Quelle wird beim Beitrag angezeigt.'
+        : 'Ich darf diesen Inhalt veröffentlichen: Text und Fotos stammen von mir, oder ich habe die Erlaubnis dafür.']));
     formBox.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem', text: 'Rezepttexte aus Büchern oder von Websites sind urheberrechtlich geschützt. Ohne Erlaubnis bitte nur privat speichern. Gemeldete Verstöße werden ausgeblendet. Sichtbar für alle angemeldeten Nutzer.' }));
     formBox.appendChild(el('button', { class: 'action dark bSenden', text: 'Veröffentlichen', onclick: speichern }));
     if (formArt === 'rezept') formBox.appendChild(el('button', { class: 'action', text: 'Nur privat speichern (Meine Rezepte)', onclick: privatSpeichern }));
@@ -238,11 +240,12 @@
       var q = v('bQuelle');
       if (q && !/^(https?:\/\/|Foto: |Buch: )/.test(q)) q = 'Buch: ' + q;
       row.quelle = q.slice(0, 300);
-      if (!document.getElementById('bRechte').checked) { say('Bitte bestätige, dass du den Inhalt veröffentlichen darf. Sonst: nur privat speichern.'); return; }
+
     } else {
       row.text = v('bText');
       if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
     }
+    if (!document.getElementById('bRechte').checked) { say('Bitte bestätige, dass du den Inhalt veröffentlichen darfst.' + (formArt === 'rezept' ? ' Sonst: nur privat speichern.' : '')); return; }
     var btn = document.querySelector('#beitragRoot .bSenden');
     var uid = N.session().user.id;
     if (btn) btn.disabled = true;

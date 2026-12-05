@@ -123,6 +123,7 @@
       } }));
     }
     k.appendChild(acts);
+    if (!eigen && window.NETCOOK_MELDEN) k.appendChild(window.NETCOOK_MELDEN.knopf('job', j.id));
     return k;
   }
 
