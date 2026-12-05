@@ -84,6 +84,7 @@
       acct.appendChild(field('E-Mail', 'nkMail', '', { type: 'email', max: 200, ph: 'name@restaurant.at' }));
       acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Code per Mail schicken', onclick: sendLink }));
       acct.appendChild(el('div', { id: 'nkHinweis', 'aria-live': 'polite' }));
+      acct.appendChild(el('p', { class: 'subT', style: 'font-size:.8rem;margin-top:.6rem' }, ['Mit der Anmeldung gilt unsere ', el('a', { href: 'datenschutz.html', text: 'Datenschutzerklärung' }), '.']));
       return;
     }
 
@@ -140,6 +141,26 @@
     acct.appendChild(el('button', { class: 'action dark', text: 'Profil speichern', onclick: saveProfile }));
     if (p.name || p.betrieb) acct.appendChild(el('button', { class: 'action gold', text: 'Abbrechen', onclick: function () { editing = false; formRolle = null; draft = {}; renderKonto(); } }));
     acct.appendChild(el('button', { class: 'action', text: 'Abmelden', onclick: function () { formRolle = null; draft = {}; editing = false; sb.auth.signOut(); } }));
+    acct.appendChild(kontoLoeschenBox());
+  }
+
+  function kontoLoeschenBox() {
+    var box = el('details', { class: 'kontoWeg', style: 'margin-top:1.4rem' });
+    box.appendChild(el('summary', { text: 'Konto löschen', style: 'cursor:pointer;color:#9B3B26;font-weight:600;min-height:44px;display:flex;align-items:center' }));
+    box.appendChild(el('p', { class: 'subT', style: 'font-size:.88rem', text: 'Löscht dein Konto sofort und endgültig: Profil, alle Beiträge und Fotos, Produkte und Meldungen. Private Rezepte auf diesem Gerät bleiben auf dem Gerät. Das kann nicht rückgängig gemacht werden.' }));
+    var ein = el('input', { id: 'nkWegWort', type: 'text', autocomplete: 'off', placeholder: 'LÖSCHEN eintippen', 'aria-label': 'Zur Bestätigung LÖSCHEN eintippen' });
+    ein.style.cssText = 'width:100%;min-height:48px;padding:8px 12px;box-sizing:border-box;border:1px solid #9B3B26;border-radius:10px;background:var(--paper2)';
+    var btn = el('button', { class: 'action red', text: 'Konto endgültig löschen', onclick: function () {
+      if (ein.value.trim().toUpperCase() !== 'LÖSCHEN') { say('Bitte zur Bestätigung LÖSCHEN eintippen'); return; }
+      btn.disabled = true; btn.textContent = 'Wird gelöscht …';
+      sb.functions.invoke('konto-loeschen', { body: { bestaetigung: 'LÖSCHEN' } }).then(function (r) {
+        if (r.error || !r.data || !r.data.ok) { btn.disabled = false; btn.textContent = 'Konto endgültig löschen'; say('Löschen hat nicht geklappt. Bitte versuch es später noch einmal oder schreib uns.'); return; }
+        formRolle = null; draft = {}; editing = false;
+        sb.auth.signOut({ scope: 'local' }).then(function () { say('Dein Konto wurde gelöscht.'); }, function () { say('Dein Konto wurde gelöscht.'); });
+      });
+    } });
+    box.appendChild(ein); box.appendChild(btn);
+    return box;
   }
 
   // Eingaben beim Wechsel der Rolle nicht verlieren

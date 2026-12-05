@@ -1,0 +1,12 @@
+/* Impressum und Datenschutz */
+.recht{max-width:720px;margin:0 auto;padding:1.5rem 1.375rem 4rem}
+.recht h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:.5rem 0 1rem}
+.recht h2{font-family:var(--serif);font-weight:500;font-size:1.3rem;margin:1.8rem 0 .5rem}
+.recht h3{font-size:1rem;margin:1.2rem 0 .3rem}
+.recht p,.recht li{font-size:.98rem;line-height:1.6}
+.recht .hinweis{color:var(--soft)}
+.recht .klein{font-size:.85rem;color:var(--soft);margin-top:2rem}
+.recht a{color:var(--green)}
+.zurueck{text-decoration:none;font-weight:600}
+.fuss{text-align:center;font-size:.85rem;color:var(--soft);padding:1.5rem 0 .5rem}
+.fuss a{color:var(--soft);margin:0 .5rem}
