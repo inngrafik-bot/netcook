@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NETCOOK · Werkstatt</title>
+<style>
+:root{
+  --paper:#fff;--ink:#101010;--soft:#555;
+  --green:#0b6e43;--greenbg:#dff0e7;
+  --gold:#a5761d;--amberbg:#fbeecb;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:21px/1.7 "Helvetica Neue",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:500}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.head{position:sticky;top:0;background:#fff;z-index:40;border-bottom:3px solid var(--ink);
+  padding:12px 16px 10px;display:flex;align-items:center;gap:12px}
+.head .mark{font-size:26px;font-weight:900;letter-spacing:.06em}
+.head .sp{flex:1}
+.tool{border:3px solid var(--ink);background:#fff;border-radius:12px;min-width:64px;min-height:64px;
+  font-size:24px;font-weight:900}
+nav.tabs{position:sticky;top:96px;background:#fff;z-index:39;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+nav.tabs.compact{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 10px}
+.tb{min-height:70px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;
+  font-size:22px;font-weight:800;display:flex;align-items:center;gap:14px;padding:8px 18px}
+.tb .em{font-size:30px}
+.tb.on{background:var(--green);color:#fff;border-color:var(--green)}
+.tb small{font-size:15px;font-weight:600;margin-left:auto;opacity:.75;text-align:right}
+main{padding:8px 16px 150px}
+.card{border:3px solid var(--ink);border-radius:var(--r);margin-bottom:22px;overflow:hidden;background:#fff}
+.pad{padding:18px 18px 22px}
+.secT{font-size:25px;font-weight:900;margin:0 0 14px;line-height:1.25}
+.subT{font-size:19px;color:var(--soft);margin:0 0 16px;line-height:1.55}
+.view{display:none}.view.on{display:block}
+button.action{width:100%;min-height:68px;border:3px solid var(--green);background:var(--greenbg);
+  color:var(--green);border-radius:14px;font-size:21px;font-weight:800;margin-top:14px;
+  display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+button.action.dark{background:var(--green);color:#fff}
+button.action.gold{border-color:var(--gold);background:var(--amberbg);color:var(--gold)}
+button.action.red{border-color:#b3472f;background:#f9e3dc;color:#b3472f}
+.msg{position:fixed;left:16px;right:16px;bottom:20px;z-index:99;background:var(--ink);color:#fff;
+  padding:18px 20px;border-radius:14px;font-size:20px;font-weight:700;opacity:0;transition:.3s;
+  pointer-events:none;text-align:center}
+/* Woche */
+.days{display:flex;flex-direction:column;gap:12px}
+.day{display:flex;gap:12px;align-items:center;border-bottom:2px solid #d9d9d9;padding:10px 0}
+.day:last-child{border-bottom:0}
+.day .dn{font-size:23px;font-weight:900;width:110px}
+.day .sel{flex:1;min-height:58px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;
+  font:inherit;font-size:19px;font-weight:700;color:var(--ink);padding:6px 12px}
+/* Timer */
+.stepTimer{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:2px solid #d9d9d9}
+.stepTimer .tn{flex:1;font-size:21px}
+.stepTimer .ti{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;min-width:120px;text-align:right;color:var(--amber)}
+.stepTimer .go{border:3px solid var(--green);background:var(--greenbg);color:var(--green);border-radius:12px;
+  min-width:70px;min-height:56px;font-size:20px;font-weight:900}
+.stepTimer .go.run{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}
+.notes{width:100%;min-height:150px;border:3px solid var(--ink);border-radius:12px;
+  font:inherit;font-size:20px;padding:12px;color:var(--ink);resize:vertical}
+/* Eigene Rezepte */
+.myRx{padding:16px 18px;border-bottom:2px solid #d9d9d9}
+.myRx .rx{font-size:23px;font-weight:900}
+.myRx .mt{font-size:16px;color:var(--soft)}
+.myRx .ing{font-size:18px;margin:8px 0 0;color:var(--soft)}
+.newRx input{width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;
+  font:inherit;font-size:20px;padding:10px 14px;margin-bottom:10px}
+.newRx textarea{width:100%;min-height:110px;border:3px solid var(--ink);border-radius:12px;
+  font:inherit;font-size:19px;padding:10px 14px}
+/* Fotos */
+.photoSlot{width:100%;aspect-ratio:4/3;background:#e8e6e0;border:3px dashed var(--ink);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;
+  color:var(--soft);font-size:18px;overflow:hidden}
+.photoSlot img{width:100%;height:100%;object-fit:cover}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px}
+.gcard{border:2px solid var(--ink);border-radius:12px;overflow:hidden;position:relative}
+.gcard img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.gcard .gn{padding:8px 10px;font-size:15px;font-weight:800}
+.gcard .gd{padding:0 10px 10px;font-size:12.5px;color:var(--soft)}
+.korb{position:fixed;left:16px;right:16px;bottom:16px;background:var(--green);color:#fff;
+  border-radius:16px;padding:18px;font-size:21px;font-weight:900;text-align:center;
+  box-shadow:0 6px 24px rgba(0,0,0,.25);border:0;cursor:pointer;z-index:100}
+.korb:active{transform:scale(.985)}
+input.filehidden{display:none}
+@media(max-width:600px){
+  body{font-size:19px}
+  .day .dn{width:86px;font-size:19px}
+}
+@media(min-width:700px){.wrap{max-width:760px;margin:0 auto}}
+.wrap{max-width:760px;margin:0 auto}
+
+/* Netzwerk */
+.ntabOn{background:var(--green);color:#fff!important;border-color:var(--green)}
+.nz{padding:16px 18px;border-bottom:2px solid #d9d9d9}
+.nz:last-child{border-bottom:0}
+.nz .n1{font-size:23px;font-weight:900}
+.nz .n2{font-size:16px;color:var(--soft);margin:3px 0 8px;line-height:1.5}
+.nz .tags{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.nz .tg{font-size:14px;font-weight:800;background:var(--greenbg);color:var(--green);border-radius:8px;padding:3px 10px}
+.nz .pro{background:var(--amberbg);color:var(--gold)}
+.nzActs{display:flex;gap:10px;flex-wrap:wrap}
+.nzActs button{flex:1;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:17px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:150;display:none;align-items:flex-end}
+.modal.open{display:flex}
+.modal .pane{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:22px 18px 30px;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:26px;font-weight:900;margin:0 0 14px}
+.modal label{display:block;font-size:15px;font-weight:800;margin:12px 0 4px;color:var(--soft)}
+.modal input,.modal textarea,.modal select{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:19px;padding:10px 14px;color:var(--ink)}
+.modal textarea{min-height:90px}
+.modal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa{padding:12px 18px;border-bottom:2px solid #d9d9d9}
+.qa .q{font-size:19px;font-weight:800}
+.qa .a{font-size:17px;color:var(--soft);border-left:3px solid var(--green);padding-left:10px;margin-top:8px}
+.qa .by{font-size:13px;color:var(--soft);margin-top:5px}
+.star{color:var(--gold)}
+@media(max-width:600px){.modal .two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="mark">NETCOOK</div><span class="sp"></span>
+    <button class="tool" id="zoom" aria-label="Schrift vergrößern">A⁺</button>
+  </div>
+
+  <nav class="tabs compact" id="tabrow">
+    <button class="tb" data-v="start"><span class="em">🏠</span>Start</button>
+    <button class="tb" data-v="recipe"><span class="em">📖</span>Rezept</button>
+    <button class="tb" data-v="friends"><span class="em">👥</span>Kollegen</button>
+    <button class="tb on" data-v="studio"><span class="em">🛠️</span>Werkstatt</button>
+    <button class="tb" data-v="shop"><span class="em">🛒</span>Einkauf</button>
+    <button class="tb" data-v="netz"><span class="em">🌐</span>Netzwerk</button>
+  </nav>
+
+  <main>
+    <!-- ═══ START ═══ -->
+    <section class="view on" id="v-start">
+      <div class="card pad">
+        <h1 class="secT">Heute kochen wir:</h1>
+        <p class="subT" id="todayPlan">Mittwoch · Miso-Butter Hummer · 24 Gäste</p>
+        <button class="action dark" onclick="go('recipe')">📖 Rezept öffnen</button>
+        <button class="action" onclick="go('week')">📅 Wochenplaner</button>
+        <button class="action gold" onclick="toast('Mise-Liste: 5 Aufgaben offen')">🥕 Mise en place</button>
+      </div>
+      <div class="card pad">
+        <h2 class="secT">Direkt los</h2>
+        <button class="action" onclick="go('mybook')">📚 Meine eigenen Rezepte</button>
+        <button class="action" onclick="go('photos')">📸 Meine Gerichtfotos</button>
+        <button class="action" onclick="go('timer')">⏰ Koch-Timer</button>
+      </div>
+      <div class="card pad" style="border-color:var(--gold);background:var(--amberbg)">
+        <h2 class="secT" style="color:var(--gold)">Es fehlen 2 Dinge</h2>
+        <p class="subT" style="margin-bottom:14px">Miso (2 Port.) · fermentierte Quitte</p>
+        <button class="action dark" style="margin-top:0" onclick="go('shop')">🛒 Jetzt einkaufen</button>
+      </div>
+    </section>
+
+    <!-- ═══ WOCHENPLANER ═══ -->
+    <section class="view" id="v-week">
+      <div class="card pad">
+        <h1 class="secT">Wochenplaner</h1>
+        <p class="subT">Für jeden Tag ein Gericht eintragen. Zutaten sammelt die App automatisch auf die Einkaufsliste.</p>
+        <div class="days" id="weekDays"></div>
+        <button class="action dark" onclick="collectWeek()">🛒 Alle Zutaten der Woche sammeln</button>
+        <button class="action" onclick="saveWeek()">💾 Plan speichern</button>
+      </div>
+    </section>
+
+    <!-- ═══ TIMER ═══ -->
+    <section class="view" id="v-timer">
+      <div class="card">
+        <div class="pad" style="border-bottom:3px solid var(--ink)">
+          <h1 class="secT" style="margin:0">Koch-Timer</h1>
+          <p class="subT" style="margin:0">Schritt-Timer aus deinem Rezept. Tippen zum Starten, nochmal tippen zum Stoppen.</p>
+        </div>
+        <div id="timerList"></div>
+        <div class="pad" style="border-top:3px solid var(--ink)">
+          <label class="subT" for="custMin">Eigener Timer (Minuten):</label>
+          <div class="row" style="display:flex;gap:10px;align-items:center">
+            <input id="custMin" type="number" min="1" max="180" value="5"
+              style="flex:1;min-height:58px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:22px;padding:6px 12px">
+            <button class="action dark" style="width:auto;margin-top:0;min-width:130px" onclick="startCustom()">Starten</button>
+          </div>
+        </div>
+      </div>
+      <div class="card pad">
+        <h2 class="secT">Kochnotizen</h2>
+        <p class="subT">Deine Handschrift als Text – bleiben gespeichert, auch offline.</p>
+        <textarea id="knotiz" placeholder="z. B.: Butter nur bis 62 Grad! Quitte schöner schneiden." oninput="saveNote()"></textarea>
+        <p class="subT" id="noteSaved" style="margin:8px 0 0">✓ Gespeichert</p>
+      </div>
+    </section>
+
+    <!-- ═══ MEINE REZEPTE ═══ -->
+    <section class="view" id="v-mybook">
+      <div class="card pad">
+        <h1 class="secT">Meine eigenen Rezepte</h1>
+        <p class="subT">Nur für dich gespeichert – offline. Ein neuer Name und Zutaten, mehr braucht es nicht.</p>
+        <div class="newRx">
+          <input id="rxName" placeholder="Name des Rezepts" aria-label="Name des Rezepts">
+          <textarea id="rxIng" placeholder="Zutaten (eine Zeile je Zutat)&#10;z. B.:&#10;200 g Mehl&#10;2 Eier"></textarea>
+          <textarea id="rxSteps" placeholder="Zubereitung (Schritte)"></textarea>
+        </div>
+        <button class="action dark" onclick="saveMyRx()">💾 Rezept speichern</button>
+      </div>
+      <div class="card">
+        <div class="pad" style="border-bottom:3px solid var(--ink)"><h2 class="secT" style="margin:0">Gespeichert (<span id="myCnt">0</span>)</h2></div>
+        <div id="myRxList"></div>
+      </div>
+    </section>
+
+    <!-- ═══ FOTOS ═══ -->
+    <section class="view" id="v-photos">
+      <div class="card pad">
+        <h1 class="secT">Mein Gericht fotografieren</h1>
+        <p class="subT">Foto machen oder wählen, kurz beschriften – es bleibt auf deinem Gerät gespeichert.</p>
+        <div class="photoSlot" id="slot" onclick="document.getElementById('cam').click()">
+          <span style="font-size:44px">📷</span>
+          <span>Tippen: Foto machen</span>
+        </div>
+        <input type="file" id="cam" class="filehidden" accept="image/*" capture="environment">
+        <input id="fotoName" placeholder="Name des Gerichts (optional)" aria-label="Name des Gerichts"
+          style="width:100%;min-height:58px;border:3px solid var(--ink);border-radius:12px;font:inherit;font-size:20px;padding:10px 14px;margin-top:14px">
+        <button class="action dark" id="saveFoto" style="display:none" onclick="saveFoto()">💾 Foto in die Galerie</button>
+        <button class="action red" id="discardFoto" style="display:none" onclick="discardFoto()">↩️ Verwerfen</button>
+      </div>
+      <div class="card">
+        <div class="pad" style="border-bottom:3px solid var(--ink)">
+          <h2 class="secT" style="margin:0">Meine Galerie (<span id="galCnt">0</span>)</h2>
+        </div>
+        <div class="gallery" id="galGrid"></div>
+      </div>
+    </section>
+
+    <!-- ═══ SHOP (Shortcut) ═══ -->
+    <section class="view" id="v-shop">
+      <div class="card pad">
+        <h1 class="secT">Einkauf</h1>
+        <p class="subT">Wochenplaner sammelt → hier bestellen. Bestehender Korb-Knopf unten.</p>
+        <button class="action dark" onclick="go('week')">📅 Zur Wochenplanung</button>
+        <p class="subT" style="margin-top:18px">Hinweis: Der Warenkorb unten gehört zur Einkaufsansicht der Lesemodus-Vorversion.</p>
+      </div>
+    </section>
+  
+    <section class="view" id="v-netz">
+      <div class="card pad">
+        <h1 class="secT">Dein Netzwerk</h1>
+        <p class="subT">Köche und Lieferanten – die du kennst, folgst oder kontaktierst. Alles auf deinem Gerät, offline.</p>
+      </div>
+      <div class="card">
+        <div class="pad" style="border-bottom:3px solid var(--ink);display:flex;gap:10px;flex-wrap:wrap">
+          <button class="action dark" style="margin:0;flex:1;min-width:120px" onclick="netzTab('koche')">👨‍🍳 Köche</button>
+          <button class="action" style="margin:0;flex:1;min-width:120px" onclick="netzTab('lieferanten')">🚚 Lieferanten</button>
+          <button class="action gold" style="margin:0;flex:1;min-width:120px" onclick="netzTab('fragen')">💬 Nachfragen</button>
+        </div>
+      </div>
+      <div id="netzBody"></div>
+      <div class="card pad">
+        <button class="action dark" onclick="netzAdd()">➕ Neuer Eintrag</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="msg" id="toastMsg"></div>
+
+<script>
+'use strict';
+/* ================= CORE ================= */
+function go(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  document.querySelectorAll('.tb').forEach(function(t){t.classList.toggle('on',t.dataset.v===v);});
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tb').forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
+
+var tm=null;
+function toast(m){
+  var t=document.getElementById('toastMsg');
+  t.textContent=m;t.style.opacity='1';
+  clearTimeout(tm);tm=setTimeout(function(){t.style.opacity='0';},2400);
+}
+
+/* ================= ZOOM ================= */
+var stages=[['normal','A⁺'],['1','A⁺⁺'],['2','A⁺⁺⁺']];
+var zi=parseInt(localStorage.getItem('netcook_zoom')||'0',10);
+function applyZoom(){
+  var st=stages[zi];
+  if(st[0]==='normal'){document.documentElement.removeAttribute('data-big');}
+  else{document.documentElement.setAttribute('data-big',st[0]);}
+  document.getElementById('zoom').textContent=st[1];
+}
+document.getElementById('zoom').onclick=function(){
+  zi=(zi+1)%3;localStorage.setItem('netcook_zoom',zi);
+  applyZoom();toast('Schrift '+(zi===0?'normal':zi===1?'GROSS':'SEHR GROSS'));
+};
+applyZoom();
+
+/* ================= WOCHENPLANER ================= */
+var WEEK=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+var DISHES=['— frei —','Miso-Butter Hummer','Zero-Waste Chimichurri','Saibling Koji-Kruste',
+            'Hirsch, Wachholder','TK-Pizza Notnacht','Eierkuchenabend'];
+function loadWeek(){try{return JSON.parse(localStorage.getItem('netcook_week'))||{};}catch(_){return{}}}
+function renderWeek(){
+  var w=loadWeek();
+  document.getElementById('weekDays').innerHTML=WEEK.map(function(d){
+    var cur=w[d]||'— frei —';
+    var opts=DISHES.map(function(x){return '<option '+(x===cur?'selected':'')+'>'+x+'</option>';}).join('');
+    return '<div class="day"><div class="dn">'+d+'</div>'+
+      '<select class="sel" data-day="'+d+'">'+opts+'</select></div>';
+  }).join('');
+  document.querySelectorAll('#weekDays .sel').forEach(function(s){
+    s.onchange=function(){
+      var w2=loadWeek();
+      w2[s.dataset.day]=(s.value==='— frei —'?null:s.value);
+      localStorage.setItem('netcook_week',JSON.stringify(w2));
+      todayUpdate();
+    };
+  });
+  todayUpdate();
+}
+function todayUpdate(){
+  var w=loadWeek();
+  var dNames=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  var today=dNames[new Date().getDay()];
+  var dish=w[today];
+  document.getElementById('todayPlan').textContent=
+    new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · '+(dish||'frei – Wochenplaner füllen!');
+}
+function collectWeek(){
+  var w=loadWeek(),items={},cnt=0;
+  Object.keys(w).forEach(function(d){
+    var dish=w[d];if(!dish)return;
+    var pool={'Miso-Butter Hummer':['Hummer 1,1 kg','Weißes Miso 96 g','Butter 140 g','Quitte 1 Stk'],
+              'Zero-Waste Chimichurri':['Karottengrün 2 Bund','Kerne 100 g'],
+              'Saibling Koji-Kruste':['Saibling 800 g','Koji 60 g'],
+              'Hirsch, Wachholder':['Hirsch 1,2 kg','Wacholder 10 g'],
+              'TK-Pizza Notnacht':['TK-Pizza 2'],
+              'Eierkuchenabend':['Eier 8','Mehl 300 g','Milch 500 ml']};
+    (pool[dish]||[]).forEach(function(z){items[z]=(items[z]||0)+1;cnt++;});
+  });
+  if(cnt)toast('Woche gesammelt: '+Object.keys(items).length+' Zutaten auffüller ✓');
+  else toast('Erst Tage belegen 😊');
+}
+function saveWeek(){toast('Wochenplan gespeichert ✓');}
+renderWeek();
+
+/* ================= TIMER ================= */
+var STEPS=[['Hummer pochieren',3],['Sous-vide 52 °C',12],['Miso-Butter montieren',4],['Nori flambieren',1]];
+var running={};
+function renderTimers(){
+  document.getElementById('timerList').innerHTML=STEPS.map(function(s,i){
+    var rem=running[i]!=null?running[i]:s[1]*60;
+    var mm=Math.floor(rem/60),ss=rem%60;
+    var disp=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+    return '<div class="stepTimer"><div class="tn">'+s[0]+'</div>'+
+      '<div class="ti" id="ti'+i+'">'+disp+'</div>'+
+      '<button class="go '+(running[i]!=null?'run':'')+'" data-i="'+i+'">'+(running[i]!=null?'⏸':'▶')+'</button></div>';
+  }).join('');
+  document.querySelectorAll('.go').forEach(function(b){
+    b.onclick=function(){
+      var i=+b.dataset.i;
+      if(running[i]!=null){delete running[i];}
+      else{running[i]=STEPS[i][1]*60;}
+      renderTimers();
+    };
+  });
+}
+setInterval(function(){
+  var dirty=false;
+  Object.keys(running).forEach(function(i){
+    if(running[i]>0){running[i]--;dirty=true;
+      if(running[i]===0)toast('⏰ Fertig: '+STEPS[i][0]);
+    }else if(running[i]===0){delete running[i];dirty=true;}
+  });
+  if(dirty)renderTimers();
+},1000);
+renderTimers();
+function startCustom(){
+  var v=Math.max(1,+document.getElementById('custMin').value||1);
+  STEPS.push(['Eigener Timer',v]);
+  running[STEPS.length-1]=v*60;
+  renderTimers();
+  toast('Timer: '+v+' Minuten gestartet');
+}
+/* Notiz */
+document.getElementById('knotiz').value=localStorage.getItem('netcook_note')||'';
+var ntT=null;
+function saveNote(){
+  localStorage.setItem('netcook_note',document.getElementById('knotiz').value);
+  var e=document.getElementById('noteSaved');e.textContent='✓ Gespeichert';
+  clearTimeout(ntT);ntT=setTimeout(function(){e.textContent='✓ Gespeichert';},1500);
+}
+
+/* ================= MEINE REZEPTE ================= */
+function loadBook(){try{return JSON.parse(localStorage.getItem('netcook_book'))||[];}catch(_){return[]}}
+function renderBook(){
+  var b=loadBook();
+  document.getElementById('myCnt').textContent=b.length;
+  document.getElementById('myRxList').innerHTML=b.map(function(r,i){
+    return '<div class="myRx"><div class="rx">'+r.name+'</div>'+
+      '<div class="mt">'+r.date+'</div><div class="ing">'+(r.ing||'—')+'</div>'+
+      (r.steps?'<div class="ing">'+r.steps+'</div>':'')+
+      '<button class="action red" style="min-height:52px;margin-top:10px" onclick="delRx('+i+')">🗑️ Löschen</button></div>';
+  }).join('')||'<div class="pad subT">Noch keine eigenen Rezepte.</div>';
+}
+function saveMyRx(){
+  var n=document.getElementById('rxName').value.trim();
+  if(!n){toast('Bitte Namen eintippen');return;}
+  var b=loadBook();
+  b.unshift({name:n,ing:document.getElementById('rxIng').value.trim(),
+    steps:document.getElementById('rxSteps').value.trim(),
+    date:new Date().toLocaleDateString('de-DE')});
+  localStorage.setItem('netcook_book',JSON.stringify(b));
+  document.getElementById('rxName').value='';
+  document.getElementById('rxIng').value='';
+  document.getElementById('rxSteps').value='';
+  renderBook();toast('💾 „'+n+'" gespeichert ✓');
+}
+function delRx(i){
+  var b=loadBook();b.splice(i,1);
+  localStorage.setItem('netcook_book',JSON.stringify(b));
+  renderBook();toast('Gelöscht');
+}
+renderBook();
+
+/* ================= FOTOS ================= */
+var pendFoto=null;
+function renderGal(){
+  var g=[];try{g=JSON.parse(localStorage.getItem('netcook_gallery'))||[]}catch(_){}
+  document.getElementById('galCnt').textContent=g.length;
+  document.getElementById('galGrid').innerHTML=g.map(function(f,i){
+    return '<div class="gcard"><img src="'+f.src+'" alt=""><div class="gn">'+f.name+'</div>'+
+      '<div class="gd">'+f.date+'</div>'+
+      '<button class="action red" style="min-height:44px;margin:8px" onclick="delFoto('+i+')">🗑️</button></div>';
+  }).join('')||'<div class="pad subT">Noch keine Fotos. Photographieren wie oben!</div>';
+}
+document.getElementById('cam').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas');
+      var scale=Math.min(1,900/img.width);
+      c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      pendFoto=c.toDataURL('image/jpeg',0.7);
+      var slot=document.getElementById('slot');
+      slot.innerHTML='<img src="'+pendFoto+'">';
+      document.getElementById('saveFoto').style.display='flex';
+      document.getElementById('discardFoto').style.display='flex';
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+};
+function saveFoto(){
+  if(!pendFoto)return;
+  var g=[];try{g=JSON.parse(localStorage.getItem('netcook_gallery'))||[]}catch(_){}
+  g.unshift({src:pendFoto,name:document.getElementById('fotoName').value.trim()||'Ohne Namen',
+    date:new Date().toLocaleDateString('de-DE')});
+  try{localStorage.setItem('netcook_gallery',JSON.stringify(g));}
+  catch(_){toast('Speicher voll – lösche ein altes Foto');return;}
+  discardFoto();renderGal();toast('📸 In der Galerie ✓');
+}
+function discardFoto(){
+  pendFoto=null;
+  var slot=document.getElementById('slot');
+  slot.innerHTML='<span style="font-size:44px">📷</span><span>Tippen: Foto machen</span>';
+  document.getElementById('saveFoto').style.display='none';
+  document.getElementById('discardFoto').style.display='none';
+  document.getElementById('fotoName').value='';
+}
+function delFoto(i){
+  var g=[];try{g=JSON.parse(localStorage.getItem('netcook_gallery'))||[]}catch(_){}
+  g.splice(i,1);
+  localStorage.setItem('netcook_gallery',JSON.stringify(g));
+  renderGal();toast('Gelöscht');
+}
+renderGal();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de" data-build="20261205112555-2b3d">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NETCOOK · Lesemodus</title>
+<style>
+/* ═══════════════════════════════════════════════
+   NETCOOK LESEMODUS (Senior Accessibility)
+   Prinzipien:
+   - Weißer Grund, schwarze XL-Schrift (Zeitungskontrast)
+   - EINE Informationsspur, kein Zweispalten-Gewirr
+   - Mindestschrift 20px, Kerninfo 24-28px
+   - Klickziele ab 64px Höhe, ganze Breite
+   - Keine Abkürzungen, keine Fremdworte, keine Kacheln
+   ═══════════════════════════════════════════════ */
+:root{
+  --paper:#ffffff; --ink:#101010; --soft:#555;
+  --green:#0b6e43; --greenbg:#dff0e7;
+  --gold:#a5761d; --amberbg:#fbeecb;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:21px/1.7 "Helvetica Neue",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:500}
+html[data-big="1"] body{font-size:26px}
+html[data-big="2"] body{font-size:32px}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* Kopf – riesig simpel */
+.head{position:sticky;top:0;background:var(--paper);z-index:40;
+  border-bottom:3px solid var(--ink);padding:12px 16px 10px;
+  display:flex;align-items:center;gap:12px}
+.head .mark{font-size:26px;font-weight:900;letter-spacing:.06em}
+.head .sp{flex:1}
+.tool{border:3px solid var(--ink);background:var(--paper);border-radius:12px;
+  min-width:64px;min-height:64px;font-size:24px;font-weight:900;color:var(--ink)}
+
+/* Tab-Großtasten (alphabetisch: Startseite etc.) */
+nav.tabs{position:sticky;top:92px;background:var(--paper);z-index:39;
+  display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+.tb{width:100%;min-height:70px;border:3px solid var(--ink);background:var(--paper);
+  color:var(--ink);border-radius:14px;font-size:22px;font-weight:800;
+  display:flex;align-items:center;gap:14px;padding:8px 18px}
+.tb .em{font-size:30px}
+.tb.on{background:var(--green);color:#fff;border-color:var(--green)}
+.tb small{font-size:17px;font-weight:800;margin-left:auto;color:inherit;opacity:1;text-align:right}
+nav.inline{display:flex;gap:10px;padding:12px 16px 0;flex-wrap:wrap}
+nav.inline .tb{width:auto;min-width:44%;flex:1;font-size:18px;min-height:58px;gap:8px}
+
+main{padding:8px 16px 150px}
+.korb{position:fixed;left:16px;right:16px;bottom:16px;background:var(--green);color:#fff;border-radius:16px;padding:18px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25);border:0;cursor:pointer;z-index:100}.korb:active{transform:scale(.985)}
+.card{border:3px solid var(--ink);border-radius:var(--r);margin-bottom:22px;overflow:hidden}
+.view{display:none}.view.on{display:block}
+.pad{padding:18px 18px 22px}
+.secT{font-size:25px;font-weight:900;margin:0 0 14px;line-height:1.25}
+.subT{font-size:19px;color:var(--soft);margin:0 0 16px;line-height:1.55}
+button.action{width:100%;min-height:68px;border:3px solid var(--green);background:var(--greenbg);
+  color:var(--green);border-radius:14px;font-size:21px;font-weight:800;margin-top:14px;
+  display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+button.action.dark{background:var(--green);color:#fff}
+button.action.gold{border-color:var(--gold);background:var(--amberbg);color:var(--gold)}
+.msg{position:fixed;left:16px;right:16px;bottom:20px;z-index:99;background:var(--ink);color:#fff;
+  padding:18px 20px;border-radius:14px;font-size:20px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+
+/* Rezept */
+.recipeImg{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid var(--ink)}
+.bigTitle{font-size:34px;font-weight:900;margin:16px 0 4px;line-height:1.15}
+html[data-big="1"] .bigTitle{font-size:40px}
+html[data-big="2"] .bigTitle{font-size:46px}
+.factLine{display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px 16px}
+.fact{border:2.5px solid var(--ink);border-radius:12px;padding:8px 14px;font-size:19px;font-weight:700}
+html[data-big="2"] .fact{font-size:23px}
+.zoomNote{font-size:17px;color:var(--soft);padding:8px 18px 2px;line-height:1.5}
+.ing{display:flex;justify-content:space-between;gap:14px;padding:14px 18px;
+  border-bottom:2px solid #d9d9d9;font-size:21px;align-items:baseline}
+.ing .q{font-weight:900;white-space:nowrap;font-size:22px}
+.ing .note{font-size:15px;color:var(--soft);display:block;font-weight:500}
+html[data-big="1"] .ing{font-size:25px}
+html[data-big="2"] .ing{font-size:30px}
+.step{padding:16px 18px;border-bottom:2px solid #d9d9d9;display:flex;gap:14px;font-size:21px;line-height:1.6;align-items:flex-start}
+.step .no{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;
+  font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center}
+html[data-big="1"] .step{font-size:25px}
+html[data-big="2"] .step{font-size:30px}
+.person{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:2px solid #d9d9d9}
+.pav{width:62px;height:62px;border-radius:50%;background:var(--greenbg);color:var(--green);
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex:none}
+.person b{font-size:20px}
+
+/* Feed */
+.article{border-bottom:2px solid #d9d9d9;padding:16px 18px}
+.article .aWho{font-size:16px;color:var(--soft);margin-bottom:4px}
+.article .aTitle{font-size:23px;font-weight:800;line-height:1.3}
+.article img{width:100%;border-radius:10px;margin:10px 0 8px;aspect-ratio:16/10;object-fit:cover}
+.article .aDesc{font-size:19px;color:#333;margin-top:4px;line-height:1.55}
+.vote{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:2.5px solid var(--green);
+  color:var(--green);border-radius:12px;padding:8px 16px;font-size:18px;font-weight:800;background:var(--greenbg)}
+
+/* Markt */
+.item{display:flex;gap:14px;padding:16px 18px;border-bottom:2px solid #d9d9d9;align-items:center}
+.embox{width:64px;height:64px;border-radius:12px;background:var(--greenbg);display:flex;align-items:center;
+  justify-content:center;font-size:32px;flex:none}
+.item .ib{flex:1}
+.item .iNm{font-size:21px;font-weight:800}
+.item .iWh{font-size:16px;color:var(--soft);margin:3px 0}
+.item .iPr{font-size:22px;font-weight:900}
+.addbtn{border:3px solid var(--green);background:var(--greenbg);color:var(--green);border-radius:12px;
+  min-width:76px;min-height:64px;font-size:26px;font-weight:900}
+.korb{position:fixed;left:16px;right:16px;bottom:16px;background:var(--green);color:#fff;
+  border-radius:16px;padding:18px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+
+iframe[id^='sb__open-sandbox']{display:none!important}
+
+/* Tabs platzsparend: 4 Spalten nebeneinander, kompakt */
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 10px}
+.tb{flex-direction:column;gap:2px;min-height:56px;padding:6px 2px;font-size:15px;align-items:center;justify-content:center;text-align:center}
+.tb .em{font-size:22px}
+.tb small{display:none}
+html[data-big="1"] .tb{font-size:17px;min-height:64px}
+html[data-big="2"] .tb{font-size:19px;min-height:70px}
+html[data-big="2"] .tb small{font-size:12px;display:block}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="mark">NETCOOK</div><span class="sp"></span>
+  <button class="tool" id="zoom" aria-label="Schrift vergrößern">A⁺</button>
+</div>
+
+<nav class="tabs" id="tabcol">
+  <button class="tb on" data-v="start"><span class="em">🏠</span>Startseite<small>was kochen wir?</small></button>
+  <button class="tb" data-v="recipe"><span class="em">📖</span>Rezept<small>schritt für schritt</small></button>
+  <button class="tb" data-v="friends"><span class="em">👥</span>Kollegen<small>neues von anderen</small></button>
+  <button class="tb" data-v="shop"><span class="em">🛒</span>Einkauf<small>was fehlt noch?</small></button>
+</nav>
+
+<main>
+  <!-- ═══ START ═══ -->
+  <section class="view on" id="v-start">
+    <div class="card pad">
+      <h1 class="secT">Heute kochen wir:</h1>
+      <p class="subT">Mittwoch, 5. Dezember · 24 Gäste gebucht · 5-Gänge-Menü</p>
+      <button class="action dark" onclick="go('recipe')">📖 Rezept „Miso-Butter Hummer" öffnen</button>
+      <button class="action" onclick="toast('Mise-Liste geöffnet – 5 Aufgaben ✓')">🥕 Mise en place ansehen (5 Aufgaben)</button>
+      <button class="action gold" onclick="toast('Timer gestellt: 42 Minuten ✓')">⏰ Timer stellen (42 Min. Quitten-Chips)</button>
+    </div>
+    <div class="card pad">
+      <h2 class="secT">Tipp von Kollegen</h2>
+      <p class="subT" style="margin-bottom:6px"><b>Yuki Sato, Hamburg:</b> „Koji-Butter statt Miso-Butter – schmeckt voller, gelingt leichter. Butter nicht über 54 °C erwärmen."</p>
+      <p class="subT" style="margin-bottom:0">Gestern in 3 Küchen getestet ✓</p>
+    </div>
+    <div class="card pad" style="border-color:var(--gold);background:var(--amberbg)">
+      <h2 class="secT" style="color:var(--gold)">Es fehlen 2 Dinge</h2>
+      <p class="subT" style="margin-bottom:14px">Weißes Miso (2 Portionen) und die fermentierte Quitte.</p>
+      <button class="action dark" style="margin-top:0" onclick="go('shop')">🛒 Jetzt einkaufen</button>
+    </div>
+  </section>
+
+  <!-- ═══ REZEPT ═══ -->
+  <section class="view" id="v-recipe">
+    <div class="card">
+      <img class="recipeImg" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=80" alt="Foto: Miso-Butter Hummer">
+      <div class="zoomNote">Größenänderung: das Foto bleibt, der Text darunter wird größer/kleiner mit dem A⁺-Knopf oben.</div>
+      <div class="bigTitle" style="padding:0 18px">Miso-Butter Hummer</div>
+      <p class="subT" style="padding:0 18px">Von Jonas Bergmann (2 Sterne). Du hast dieses Rezept abgewandelt – Version 14.</p>
+      <div class="factLine">
+        <span class="fact">⏱ 45 Min.</span><span class="fact">🌡 52 °C</span>
+        <span class="fact">💶 14,80 € pro Person</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="pad" style="border-bottom:3px solid var(--ink)">
+        <h2 class="secT" style="margin:0">Zutaten <span class="subT" style="display:inline;margin:0">– für 4 Personen</span></h2>
+        <button class="action" style="margin-top:12px" onclick="toast('Rezept für 8 Personen umgerechnet ✓')">Menge ändern (auf 8 Personen)</button>
+      </div>
+      <div class="ing"><span>Hummer, lebend <span class="note">2 Stück à 550 g, Nova Scotia</span></span><span class="q num">1,1 kg</span></div>
+      <div class="ing"><span>Weißes Miso <span class="note">aus Japan, Familie Suzuki</span></span><span class="q num">96 g</span></div>
+      <div class="ing"><span>Butter <span class="note">Kärntner Bergalm</span></span><span class="q num">140 g</span></div>
+      <div class="ing"><span>Quitte, fermentiert <span class="note">14 Tage, eigenes Glas</span></span><span class="q num">1 Stück</span></div>
+      <div class="ing"><span>Yuzu und Sudachi <span class="note">Saft, frisch gepresst</span></span><span class="q num">44 g</span></div>
+      <div class="pad" style="border-top:3px solid var(--ink)">
+        <button class="action dark" style="margin-top:0" onclick="go('shop')">🛒 Fehlendes einkaufen</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="pad" style="border-bottom:3px solid var(--ink)">
+        <h2 class="secT" style="margin:0">So wird's gemacht</h2>
+      </div>
+      <div class="step"><span class="no">1</span><div><b>Pochieren:</b> Hummer 3 Minuten in heißem Wasser (88 °C), dann in Eiswasser. Verwendbar sind später ca. 68 %.</div></div>
+      <div class="step"><span class="no">2</span><div><b>Garen:</b> Sous-vide bei 52 Grad, 12 Minuten. Die Temperatur wird automatisch aufgeschrieben.</div></div>
+      <div class="step"><span class="no">3</span><div><b>Butter schmelzen:</b> mit Miso verrühren, aber niemals kochen! Maximal 62 Grad.</div></div>
+      <div class="step"><span class="no">4</span><div><b>Anrichten:</b> Nori-Blatt kurz überflammen, Hummer in der Butter wenden, sofort servieren.</div></div>
+    </div>
+    <div class="card">
+      <div class="person">
+        <div class="pav">JB</div>
+        <div class="sp"><b>Jonas Bergmann</b> ★★★<div class="subT" style="margin:2px 0 0">hat das Original erfunden – du kannst ihn fragen</div></div>
+        <button class="action" style="width:auto;margin:0;padding:10px 16px;min-height:56px;font-size:17px" onclick="toast('Frage gesendet ✓')">Fragen</button>
+      </div>
+      <div class="pad"><button class="action dark" style="margin-top:0" onclick="toast('Eigenes Rezept gestartet ✓')">✏️ Dieses Rezept abändern</button></div>
+    </div>
+  </section>
+
+  <!-- ═══ FREUNDE ═══ -->
+  <section class="view" id="v-friends">
+    <div class="card article">
+      <div class="aWho">T. Nakamura · Kyoto · vor 3 Stunden</div>
+      <div class="aTitle">Weißes Miso richtig behandeln</div>
+      <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=70" alt="">
+      <div class="aDesc">Miso niemals kochen: sonst verliert es sein Aroma. Kalt verrühren, dann sanft erwärmen – das haben 12 Küchen nachgerechnet.</div>
+      <span class="vote">👍 247 finden das gut</span>
+    </div>
+    <div class="card article">
+      <div class="aWho">Lena Kraft · Graz · vor 6 Stunden</div>
+      <div class="aTitle">Nichts wegwerfen: Chimichurri vom Karottengrün</div>
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=70" alt="">
+      <div class="aDesc">Das Grün von den Karotten wird zu einer Paste mit gerösteten Kernen. Fertig in 15 Minuten.</div>
+      <span class="vote">👍 96 finden das gut</span>
+    </div>
+    <div class="pad"><button class="action" onclick="toast('Mehr Beiträge laden ✓')">Mehr anzeigen</button></div>
+  </section>
+
+  <!-- ═══ SHOP ═══ -->
+  <section class="view" id="v-shop">
+    <div class="card">
+      <div class="pad" style="border-bottom:3px solid var(--ink)">
+        <h2 class="secT" style="margin:0">Das fehlt (für 24 Gäste)</h2>
+        <p class="subT" style="margin:8px 0 0">Direkt vom Hersteller, geliefert mit der paketierten Japan-Sendung am Donnerstag.</p>
+      </div>
+      <div class="item">
+        <div class="embox">🍲</div>
+        <div class="ib"><div class="iNm">Weißes Miso</div><div class="iWh">Familie Suzuki, Japan · 5-kg-Dose</div><div class="iPr num">196 €</div></div>
+        <button class="addbtn" onclick="add(this,196)">+</button>
+      </div>
+      <div class="item">
+        <div class="embox">🍋</div>
+        <div class="ib"><div class="iNm">Yuzu-Saft</div><div class="iWh">Kōchi, Japan · 6 kleine Flaschen</div><div class="iPr num">38 €</div></div>
+        <button class="addbtn" onclick="add(this,38)">+</button>
+      </div>
+      <div class="item">
+        <div class="embox">🦞</div>
+        <div class="ib"><div class="iNm">Hummer, lebend</div><div class="iWh">Nova Scotia · 2 × 550 g</div><div class="iPr num">84,50 €</div></div>
+        <button class="addbtn" onclick="add(this,84.5)">+</button>
+      </div>
+    </div>
+    <button class="korb" id="korbBar" onclick="openBasket()" aria-label="Einkaufskorb öffnen">Einkaufswagen ist noch leer – tippe auf +</button>
+<div id="basketModal" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45)" onclick="if(event.target===this)closeBasket()">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:88vh;overflow-y:auto;padding:22px 18px calc(30px + env(safe-area-inset-bottom))">
+    <div style="width:52px;height:6px;border-radius:99px;background:#ccc;margin:0 auto 16px"></div>
+    <h2 style="margin:0 0 6px;font-size:26px;font-weight:900">Dein Einkaufskorb</h2>
+    <p class="subT" style="margin:0 0 14px">Tippe auf ein Minus, wenn du etwas wieder herausnehmen willst.</p>
+    <div id="basketRows"></div>
+    <div id="basketEmpty" class="subT" style="padding:10px 2px">Noch nichts drin – im Einkaufs-Tab auf die grünen Plus-Zeichen tippen.</div>
+    <div id="basketSum" style="margin:14px 0;padding:14px;background:var(--greenbg);border-radius:12px;font-size:23px;font-weight:900;display:none"></div>
+    <div style="display:flex;gap:12px;margin-top:14px"><button class="action" style="margin-top:0;border-color:var(--amber);background:#fdeecb;color:var(--amber)" onclick="clearBasket()">🗑️ Korb leeren</button><button class="action dark" style="margin-top:0" onclick="finishOrder()">✅ Bestellung fertig</button></div>
+  </div>
+</div>
+    <div style="height:86px"></div>
+  </section>
+</main>
+
+<div class="msg" id="toastMsg"></div>
+
+<script>
+'use strict';
+function go(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  document.querySelectorAll('.tb').forEach(function(t){t.classList.toggle('on',t.dataset.v===v);});
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tb').forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
+
+var tm=null;
+function toast(m){
+  var t=document.getElementById('toastMsg');
+  t.textContent=m;t.style.opacity='1';
+  clearTimeout(tm);tm=setTimeout(function(){t.style.opacity='0';},2400);
+}
+
+/* Zoom: 3 Stufen (normal → 26px → 32px) */
+var stages=[['normal','A⁺'],['1','A⁺⁺'],['2','A⁺⁺⁺']];
+var zi=parseInt(localStorage.getItem('netcook_zoom')||'0',10);
+function applyZoom(){
+  var st=stages[zi];
+  if(st[0]==='normal'){document.documentElement.removeAttribute('data-big');}
+  else{document.documentElement.setAttribute('data-big',st[0]);}
+  document.getElementById('zoom').textContent=st[1];
+  document.getElementById('zoom').setAttribute('title','Schrift jetzt: '+st[1]);
+}
+document.getElementById('zoom').onclick=function(){
+  zi=(zi+1)%3;localStorage.setItem('netcook_zoom',zi);
+  applyZoom();toast('Schrift '+(zi===0?'normal':zi===1?'GROSS':'SEHR GROSS'));
+};
+applyZoom();
+
+/* Shop */
+var cart=[],cartSum=0;
+/* add() jetzt oben definiert (Korb mit Stückliste) */
+
+/* Uhr */
+function clock(){var d=new Date();}
+setInterval(clock,30000);
+var basket=[];function add(btn,val){var nm=btn.parentElement.querySelector('.iNm').textContent.trim();var f=basket.find(function(x){return x.nm===nm;});if(f)f.n++;else basket.push({nm:nm,price:val,n:1});renderBasketBar();openBasket();}function renderBasketBar(){var n=basket.reduce(function(a,b){return a+b.n;},0);var s=basket.reduce(function(a,b){return a+b.n*b.price;},0);var t=document.getElementById('korbBar');t.textContent=n===0?'Einkaufswagen ist noch leer – tippe auf +':n+' Artikel · '+s.toFixed(2).replace('.',',')+' € – zum Öffnen tippen';}function openBasket(){renderBasketModal();document.getElementById('basketModal').style.display='block';document.body.style.overflow='hidden';}function closeBasket(){document.getElementById('basketModal').style.display='none';document.body.style.overflow='';}function rm(i){basket[i].n--;if(basket[i].n<=0){basket.splice(i,1);}renderBasketBar();renderBasketModal();}function renderBasketModal(){var rows='',sum=0,count=0;basket.forEach(function(it,i){sum+=it.n*it.price;count+=it.n;rows+='<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid #ddd">'+'<div style="flex:1;font-size:20px;font-weight:800">'+it.nm+'<div class="subT" style="margin:2px 0 0;font-size:16px">'+it.price.toFixed(2).replace('.',',')+' € je Stück</div></div>'+'<div class="num" style="font-size:22px;font-weight:900;min-width:70px;text-align:right">'+it.n+' ×</div>'+'<button class="addbtn" style="min-width:64px" onclick="rm('+i+')">−</button></div>';});document.getElementById('basketRows').innerHTML=rows;var be=document.getElementById('basketEmpty');be.style.display=basket.length?'none':'block';var bs=document.getElementById('basketSum');if(count){bs.style.display='block';bs.textContent='Summe: '+sum.toFixed(2).replace('.',',')+' € · '+count+' Artikel';}else bs.style.display='none';}function clearBasket(){basket=[];renderBasketBar();renderBasketModal();toast('Einkaufskorb geleert ✓');}function finishOrder(){if(!basket.length){toast('Der Korb ist leer.');return;}var s=basket.reduce(function(a,b){return a+b.n*b.price;},0);var n=basket.reduce(function(a,b){return a+b.n;},0);basket=[];renderBasketBar();renderBasketModal();closeBasket();toast('Bestellung fertig: '+n+' Artikel, '+s.toFixed(2).replace('.',',')+' € – Liste zurückgesetzt ✓');}</script>
+
+<script>
+/* ═══ NETCOOK AUTO-UPDATE ═══
+   Prüft alle 60 Sekunden (und bei Rückkehr in den Vordergrund),
+   ob der Server eine neuere App-Version ausliefert. Wenn ja:
+   Service Worker wird frisch aktiviert und die App lädt selbst neu. */
+(function(){
+  var MY=window.__NETCOOK_BUILD||'';
+  function check(){
+    if(!navigator.onLine)return;
+    fetch(location.href,{cache:'no-store'})
+      .then(function(r){return r.text();})
+      .then(function(t){
+        var m=t.match(/data-build="([^"]+)"/);
+        if(m&&m[1]&&m[1]!==MY){
+          if(window.__ncBusy)return;
+          window.__ncBusy=true;
+          if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+            navigator.serviceWorker.controller.postMessage('SKIP_WAITING_AND_RELOAD');
+          }
+          if(typeof toast==='function')toast('Neue Version wird geladen …');
+          setTimeout(function(){location.reload();},900);
+        }
+      }).catch(function(){});
+  }
+  setInterval(check,60000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+  addEventListener('load',function(){setTimeout(check,1200);});
+})();
+</script></body>
+</html>
