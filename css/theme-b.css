@@ -148,3 +148,14 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .bKarte .tags button.tg{border:0;cursor:pointer;min-height:32px}
 .bImport{background:var(--sand);border-radius:12px;padding:.9rem 1rem;margin:0 0 1rem}
 .bImport .eyebrow{margin-bottom:.5rem}
+.bFotoListe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.3rem 0 .5rem}
+.bFotoListe:empty{display:none}
+.bFoto{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--sand)}
+.bFoto img{width:100%;height:100%;object-fit:cover}
+.bFotoWeg{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(36,32,27,.75);color:#fff;font-size:1.1rem;line-height:1;cursor:pointer}
+.bCover{display:block;position:relative;width:100%;border:0;padding:0;margin:.3rem 0 .5rem;background:var(--sand);border-radius:6px;overflow:hidden;cursor:pointer}
+.bCover img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.bAnzahl{position:absolute;right:8px;bottom:8px;background:rgba(36,32,27,.75);color:#fff;font-size:.8rem;font-weight:600;padding:.15rem .5rem;border-radius:999px}
+.bGalerie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0}
+.bGalerie a:first-child:nth-last-child(odd){grid-column:1/-1}
+.bGalerie img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
