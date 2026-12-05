@@ -141,9 +141,17 @@ input.filehidden{display:none}
     <section class="view on" id="v-start">
       <div class="card pad">
         <p class="eyebrow" id="todayDate"></p>
-        <h1 class="secT">Was kochen wir heute?</h1>
-        <p class="subT" id="todayPlan">Wochenplaner füllen, dann steht hier dein Tagesgericht.</p>
-        <button class="action dark" style="width:auto;padding:0 1.4rem" onclick="go('week')">Woche planen</button>
+        <h1 class="secT">Gemeinsam werden wir stärker</h1>
+        <p class="subT">Köche und Lieferanten im DACH-Raum: Rezepte teilen, Produkte finden, voneinander lernen.</p>
+        <div id="startZahlen" class="startZahlen" aria-live="polite"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="action dark" style="width:auto;padding:0 1.4rem" onclick="go('netz')">Zum Netzwerk</button>
+          <button class="action" style="width:auto;padding:0 1.4rem" onclick="go('rezepte')">Rezept teilen</button>
+        </div>
+      </div>
+      <div class="card pad" id="startNeu" hidden>
+        <h2 class="secT">Neu in der Community</h2>
+        <div id="startNeuListe"></div>
       </div>
       <div class="card pad">
         <h2 class="secT">Werkstatt</h2>
@@ -152,13 +160,8 @@ input.filehidden{display:none}
           <li><button onclick="go('mybook')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><span class="lt">Eigene Rezepte<span class="ls">Offline gespeichert</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('photos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span class="lt">Gerichtfotos<span class="ls">Fotografieren und sammeln</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="lt">Koch-Timer und Notizen<span class="ls">Für den Service</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
-          <li><button onclick="go('week')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lt">Wochenplaner<span class="ls">Zutaten landen im Einkauf</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+          <li><button onclick="go('week')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lt">Wochenplaner<span class="ls" id="todayPlan">Zutaten landen im Einkauf</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
         </ul>
-      </div>
-      <div class="card pad">
-        <h2 class="secT">Netzwerk</h2>
-        <p class="subT">Köche und Lieferanten finden und direkt kontaktieren.</p>
-        <button class="action" style="width:auto;padding:0 1.4rem" onclick="go('netz')">Köche ansehen</button>
       </div>
     </section>
 
@@ -332,8 +335,8 @@ function todayUpdate(){
   var dish=w[today];
   var dEl=document.getElementById('todayDate');
   if(dEl)dEl.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('todayPlan').textContent=
-    dish?('Heute auf dem Plan: '+dish):'Noch nichts geplant. Füll den Wochenplaner, dann steht hier dein Tagesgericht.';
+  var tp=document.getElementById('todayPlan');
+  if(tp)tp.textContent=dish?('Heute: '+dish):'Woche planen – Zutaten landen im Einkauf';
 }
 function collectWeek(){
   var w=loadWeek(),items={},cnt=0;
@@ -605,5 +608,6 @@ netzRender();
 <script src="js/netz-online.js"></script>
 <script src="js/beitraege.js"></script>
 <script src="js/produkte.js"></script>
+<script src="js/start.js"></script>
 </body>
 </html>

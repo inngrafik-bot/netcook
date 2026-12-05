@@ -159,3 +159,10 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .bGalerie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0}
 .bGalerie a:first-child:nth-last-child(odd){grid-column:1/-1}
 .bGalerie img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+
+/* Startseite */
+.startZahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.2rem 0 1rem}
+.startZahlen:empty{display:none}
+.startZahl{border:0;background:var(--paper2);border-radius:12px;padding:.8rem .4rem;text-align:center;cursor:pointer;min-height:44px;color:var(--ink)}
+.startWert{display:block;font-family:var(--serif);font-size:1.7rem;font-weight:500;line-height:1.1}
+.startName{display:block;font-size:.78rem;color:var(--soft);margin-top:.2rem}
