@@ -128,10 +128,10 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="css/theme-b.css">
-<link rel="stylesheet" href="css/rechtliches.css">
+<link rel="stylesheet" href="css/theme-b.css?v=20261205i">
+<link rel="stylesheet" href="css/rechtliches.css?v=20261205i">
 </head>
-<body>
+<body data-ansicht="start">
 <div class="wrap">
   <div class="head">
     <div class="mark"><img src="icons/logo-mark-96.png" alt="" width="30" height="30">Netcook</div><span class="sp"></span>
@@ -325,6 +325,7 @@ function go(v){
   var navV=({mybook:'rezepte',photos:'rezepte',week:'start',admin:'netz',kalk:'start',haccp:'start',jobs:'netz'})[v]||v;
   document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===navV;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   window.scrollTo({top:0});
+  document.body.setAttribute('data-ansicht',v);
   try{document.dispatchEvent(new CustomEvent('netcook:ansicht',{detail:v}));}catch(_){}
 }
 document.querySelectorAll('.tb').forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
@@ -550,18 +551,18 @@ function netzTab(t){}
 function netzAdd(){}
 
 </script>
-<script src="js/config.js"></script>
+<script src="js/config.js?v=20261205i"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
-<script src="js/meine-rezepte.js"></script>
-<script src="js/netz-online.js"></script>
-<script src="js/beitraege.js"></script>
-<script src="js/produkte.js"></script>
-<script src="js/start.js"></script>
-<script src="js/marke.js"></script>
-<script src="js/moderation.js"></script>
-<script src="js/kalkulation.js"></script>
-<script src="js/haccp.js"></script>
-<script src="js/jobs.js"></script>
+<script src="js/meine-rezepte.js?v=20261205i"></script>
+<script src="js/netz-online.js?v=20261205i"></script>
+<script src="js/beitraege.js?v=20261205i"></script>
+<script src="js/produkte.js?v=20261205i"></script>
+<script src="js/start.js?v=20261205i"></script>
+<script src="js/marke.js?v=20261205i"></script>
+<script src="js/moderation.js?v=20261205i"></script>
+<script src="js/kalkulation.js?v=20261205i"></script>
+<script src="js/haccp.js?v=20261205i"></script>
+<script src="js/jobs.js?v=20261205i"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

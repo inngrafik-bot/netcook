@@ -39,8 +39,9 @@ body{background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 var(--sans
 .startMarke img{width:104px;height:104px;flex-shrink:0}
 .markeName{font-family:var(--serif);font-weight:600;font-size:2.6rem;line-height:1;letter-spacing:-.02em;color:var(--ink)}
 .markeText{display:inline-flex;flex-direction:column;min-width:0}
-.markeSlogan{margin:.5rem 0 0;font-family:var(--sans);font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--green);line-height:1.3}
-.markeSlogan span{display:block;width:max-content;white-space:nowrap}
+.markeSlogan{margin:.55rem 0 0;font-family:var(--sans);font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--green);line-height:1.12}
+.markeSlogan span{display:block;width:max-content;white-space:nowrap;letter-spacing:.06em}
+body[data-ansicht=start] .head .mark{visibility:hidden}
 @media (max-width:380px){.startMarke img{width:84px;height:84px}.markeName{font-size:2.1rem}}
 .tool{min-width:44px;min-height:44px;width:44px;height:44px;border:1px solid var(--line2);background:transparent;
   border-radius:50%;font-size:.95rem;font-weight:600;color:var(--ink)}
