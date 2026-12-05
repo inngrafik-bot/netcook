@@ -1,0 +1,5 @@
+-- NETCOOK · Version 7: Admins und Moderation (eingespielt als Migration admins_moderation)
+-- Tabelle admins (nur Betreiber), Funktion intern.ist_admin, Admins lesen/löschen Meldungen,
+-- sehen ausgeblendete Beiträge, dürfen jeden Beitrag und dessen Fotos löschen.
+-- Neuen Admin eintragen (im SQL Editor):
+--   insert into public.admins (nutzer) select id from auth.users where email = 'name@beispiel.at';
