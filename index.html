@@ -242,6 +242,11 @@ input.filehidden{display:none}
       <div id="beitragRoot"></div>
     </section>
 
+    <!-- ═══ MODERATION (nur Admins) ═══ -->
+    <section class="view" id="v-admin">
+      <div id="modRoot"></div>
+    </section>
+
     <!-- ═══ FOTOS ═══ -->
     <section class="view" id="v-photos">
       <div class="card pad">
@@ -292,7 +297,7 @@ input.filehidden{display:none}
 /* ================= CORE ================= */
 function go(v){
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
-  var navV=({mybook:'rezepte',photos:'rezepte',week:'start'})[v]||v;
+  var navV=({mybook:'rezepte',photos:'rezepte',week:'start',admin:'netz'})[v]||v;
   document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===navV;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   window.scrollTo({top:0});
 }
@@ -526,6 +531,7 @@ function netzAdd(){}
 <script src="js/beitraege.js"></script>
 <script src="js/produkte.js"></script>
 <script src="js/start.js"></script>
+<script src="js/moderation.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
