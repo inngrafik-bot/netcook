@@ -280,11 +280,11 @@
       })));
     }
     if (!istOffen) {
-      var vorschau = (b.art === 'rezept' ? b.zutaten.split('\n').slice(0, 3).join(', ') : b.text).slice(0, 160);
+      var vorschau = (b.art === 'rezept' ? (b.zutaten || '').split('\n').slice(0, 3).join(', ') : (b.text || '')).slice(0, 160);
       if (vorschau) k.appendChild(el('div', { class: 'n2', text: vorschau + (vorschau.length >= 160 ? ' …' : '') }));
     } else if (b.art === 'rezept') {
       k.appendChild(el('h4', { class: 'bH', text: 'Zutaten' }));
-      k.appendChild(el('ul', { class: 'bZutaten' }, b.zutaten.split('\n').filter(function (z) { return z.trim(); }).map(function (z) { return el('li', { text: z.trim() }); })));
+      k.appendChild(el('ul', { class: 'bZutaten' }, (b.zutaten || '').split('\n').filter(function (z) { return z.trim(); }).map(function (z) { return el('li', { text: z.trim() }); })));
       k.appendChild(el('h4', { class: 'bH', text: 'Zubereitung' }));
       k.appendChild(el('div', { class: 'bText', text: b.zubereitung }));
     } else {
