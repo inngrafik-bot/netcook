@@ -147,7 +147,7 @@
   function kontoLoeschenBox() {
     var box = el('details', { class: 'kontoWeg', style: 'margin-top:1.4rem' });
     box.appendChild(el('summary', { text: 'Konto löschen', style: 'cursor:pointer;color:#9B3B26;font-weight:600;min-height:44px;display:flex;align-items:center' }));
-    box.appendChild(el('p', { class: 'subT', style: 'font-size:.88rem', text: 'Löscht dein Konto sofort und endgültig: Profil, alle Beiträge und Fotos, Produkte und Meldungen. Private Rezepte auf diesem Gerät bleiben auf dem Gerät. Das kann nicht rückgängig gemacht werden.' }));
+    box.appendChild(el('p', { class: 'subT', style: 'font-size:.88rem', text: 'Löscht dein Konto sofort und endgültig: Profil, alle Beiträge und Fotos, Produkte, Meldungen, Kalkulationen, HACCP-Aufzeichnungen und Jobanzeigen. HACCP-Aufzeichnungen vorher exportieren, falls du sie aufbewahren musst. Private Rezepte auf diesem Gerät bleiben auf dem Gerät. Das kann nicht rückgängig gemacht werden.' }));
     var ein = el('input', { id: 'nkWegWort', type: 'text', autocomplete: 'off', placeholder: 'LÖSCHEN eintippen', 'aria-label': 'Zur Bestätigung LÖSCHEN eintippen' });
     ein.style.cssText = 'width:100%;min-height:48px;padding:8px 12px;box-sizing:border-box;border:1px solid #9B3B26;border-radius:10px;background:var(--paper2)';
     var btn = el('button', { class: 'action red', text: 'Konto endgültig löschen', onclick: function () {
