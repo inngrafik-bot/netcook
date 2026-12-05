@@ -130,7 +130,7 @@ input.filehidden{display:none}
 
   <nav class="tabs compact" id="tabrow" aria-label="Hauptnavigation">
     <button class="tb on" data-v="start" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Heute</button>
-    <button class="tb" data-v="mybook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg>Rezepte</button>
+    <button class="tb" data-v="rezepte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg>Rezepte</button>
     <button class="tb" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Werkstatt</button>
     <button class="tb" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Einkauf</button>
     <button class="tb" data-v="netz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Netzwerk</button>
@@ -148,6 +148,7 @@ input.filehidden{display:none}
       <div class="card pad">
         <h2 class="secT">Werkstatt</h2>
         <ul class="links">
+          <li><button onclick="go('rezepte')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span class="lt">Rezepte &amp; Ideen<span class="ls">Aus der Community</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('mybook')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><span class="lt">Eigene Rezepte<span class="ls">Offline gespeichert</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('photos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span class="lt">Gerichtfotos<span class="ls">Fotografieren und sammeln</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
           <li><button onclick="go('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="lt">Koch-Timer und Notizen<span class="ls">Für den Service</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
@@ -215,6 +216,11 @@ input.filehidden{display:none}
       </div>
     </section>
 
+    <!-- ═══ REZEPTE & IDEEN (Community) ═══ -->
+    <section class="view" id="v-rezepte">
+      <div id="beitragRoot"></div>
+    </section>
+
     <!-- ═══ FOTOS ═══ -->
     <section class="view" id="v-photos">
       <div class="card pad">
@@ -273,7 +279,8 @@ input.filehidden{display:none}
 /* ================= CORE ================= */
 function go(v){
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
-  document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===v;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  var navV=({mybook:'rezepte',photos:'rezepte',week:'start'})[v]||v;
+  document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===navV;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   window.scrollTo({top:0});
 }
 document.querySelectorAll('.tb').forEach(function(t){t.onclick=function(){go(t.dataset.v);};});
@@ -600,5 +607,6 @@ netzRender();
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
 <script src="js/netz-online.js"></script>
+<script src="js/beitraege.js"></script>
 </body>
 </html>
