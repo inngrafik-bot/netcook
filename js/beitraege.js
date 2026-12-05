@@ -79,6 +79,7 @@
         onclick: function () { formArt = o[0]; clear(formBox); renderForm(); } }));
     });
     formBox.appendChild(art);
+    if (formArt === 'rezept') formBox.appendChild(importBox());
     formBox.appendChild(feld('Titel', 'bTitel', { max: 120, ph: formArt === 'rezept' ? 'z.B. Rehrücken mit Quittenjus' : 'z.B. Kalt angesetzter Fond' }));
     if (formArt === 'rezept') {
       formBox.appendChild(feld('Portionen', 'bPort', { type: 'number', max: 3, ph: '4' }));
@@ -88,8 +89,100 @@
       formBox.appendChild(feld('Beschreibung', 'bText', { area: true, max: 4000, rows: 6 }));
     }
     formBox.appendChild(feld('Stichwörter (mit Komma trennen)', 'bTags', { max: 300, ph: 'Wild, Herbst, Fermentation' }));
-    formBox.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem', text: 'Veröffentliche nur eigene Rezepte und Texte. Abgeschriebene Inhalte aus Büchern oder Websites verletzen Urheberrecht und werden entfernt. Sichtbar für alle angemeldeten Nutzer.' }));
+    if (formArt === 'rezept') {
+      formBox.appendChild(feld('Quelle (bei fremden Rezepten Pflicht)', 'bQuelle', { max: 300, ph: 'https://… oder Buch: Titel, Autor' }));
+      var re = el('input', { type: 'checkbox', id: 'bRechte', style: 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0' });
+      formBox.appendChild(el('label', { for: 'bRechte', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.2rem 0 .6rem;line-height:1.45' }, [re,
+        'Ich darf diesen Inhalt veröffentlichen: Es ist mein eigenes Rezept, oder ich habe die Erlaubnis bzw. habe es in eigenen Worten neu geschrieben. Die Quelle wird beim Beitrag angezeigt.']));
+    }
+    formBox.appendChild(el('p', { class: 'subT', style: 'font-size:.82rem', text: 'Rezepttexte aus Büchern oder von Websites sind urheberrechtlich geschützt. Ohne Erlaubnis bitte nur privat speichern. Gemeldete Verstöße werden ausgeblendet. Sichtbar für alle angemeldeten Nutzer.' }));
     formBox.appendChild(el('button', { class: 'action dark', text: 'Veröffentlichen', onclick: speichern }));
+    if (formArt === 'rezept') formBox.appendChild(el('button', { class: 'action', text: 'Nur privat speichern (Meine Rezepte)', onclick: privatSpeichern }));
+  }
+
+  /* ---------- Import aus Link oder Foto ---------- */
+  function importBox() {
+    var box = el('div', { class: 'bImport' });
+    box.appendChild(el('p', { class: 'eyebrow', text: 'Rezept übernehmen' }));
+    var urlIn = el('input', { id: 'bImpUrl', type: 'url', class: 'bFeld', placeholder: 'Link zum Rezept einfügen', 'aria-label': 'Link zum Rezept' });
+    var urlBtn = el('button', { class: 'nzBtn', text: 'Aus Link übernehmen', onclick: function () { vonLink(urlIn.value.trim(), urlBtn); } });
+    box.appendChild(el('div', { style: 'display:flex;gap:.5rem;flex-wrap:wrap;align-items:center' }, [el('div', { style: 'flex:1 1 220px' }, [urlIn]), urlBtn]));
+    var file = el('input', { id: 'bImpFoto', type: 'file', accept: 'image/*', style: 'display:none' });
+    var fotoBtn = el('button', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', text: 'Foto erkennen (Kamera oder Bild)', onclick: function () { file.click(); } });
+    file.addEventListener('change', function () { if (file.files && file.files[0]) vonFoto(file.files[0], fotoBtn); file.value = ''; });
+    box.appendChild(el('div', { style: 'margin-top:.5rem' }, [fotoBtn, file]));
+    box.appendChild(el('p', { class: 'subT', style: 'font-size:.8rem;margin:.4rem 0 0', text: 'Die Felder unten werden ausgefüllt. Prüfe Mengen und Schritte vor dem Speichern.' }));
+    return box;
+  }
+
+  function laeuft(btn, an, text) { btn.disabled = an; if (an) { btn.dataset.alt = btn.textContent; btn.textContent = text; } else if (btn.dataset.alt) btn.textContent = btn.dataset.alt; }
+
+  function funktionsFehler(err, data) {
+    if (data && data.text) return Promise.resolve(data.text);
+    var ctx = err && err.context;
+    if (ctx && typeof ctx.json === 'function') return ctx.json().then(function (j) { return (j && j.text) || 'Das hat nicht geklappt.'; }, function () { return 'Das hat nicht geklappt.'; });
+    return Promise.resolve('Das hat nicht geklappt. Bitte versuch es noch einmal.');
+  }
+
+  function einsetzen(d, quelle) {
+    var set = function (id, val) { var e = document.getElementById(id); if (e && val != null && val !== '') e.value = val; };
+    set('bTitel', d.titel); set('bPort', d.portionen);
+    set('bZut', (d.zutaten || []).join('\n'));
+    set('bZub', (d.schritte || []).map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+    if (quelle) set('bQuelle', quelle);
+    var t = document.getElementById('bTitel'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function vonLink(url, btn) {
+    if (!/^https?:\/\/\S+\.\S+/.test(url)) { say('Bitte einen vollständigen Link mit https:// einfügen'); return; }
+    laeuft(btn, true, 'Wird geladen …');
+    N.sb.functions.invoke('rezept-import', { body: { url: url } }).then(function (r) {
+      laeuft(btn, false);
+      if (r.error || !r.data || r.data.fehler) return funktionsFehler(r.error, r.data).then(say);
+      einsetzen(r.data, r.data.quelle); say('Rezept übernommen – bitte prüfen');
+    }, function () { laeuft(btn, false); say('Keine Verbindung. Bitte später nochmal.'); });
+  }
+
+  function verkleinern(datei) {
+    return new Promise(function (ok, fehler) {
+      var fr = new FileReader();
+      fr.onerror = function () { fehler(new Error('lesen')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { fehler(new Error('bild')); };
+        img.onload = function () {
+          var max = 1600, w = img.naturalWidth, h = img.naturalHeight, f = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(datei);
+    });
+  }
+
+  function vonFoto(datei, btn) {
+    if (!/^image\//.test(datei.type || 'image/')) { say('Bitte ein Bild auswählen'); return; }
+    laeuft(btn, true, 'Foto wird gelesen … (bis zu 30 s)');
+    verkleinern(datei).then(function (b64) {
+      return N.sb.functions.invoke('rezept-foto', { body: { bild: b64, typ: 'image/jpeg' } });
+    }).then(function (r) {
+      laeuft(btn, false);
+      if (r.error || !r.data || r.data.fehler) return funktionsFehler(r.error, r.data).then(say);
+      einsetzen(r.data, ''); say('Foto gelesen – bitte prüfen und Quelle angeben');
+    }, function () { laeuft(btn, false); say('Das Foto konnte nicht verarbeitet werden.'); });
+  }
+
+  function privatSpeichern() {
+    var titel = v('bTitel');
+    if (titel.length < 3) { say('Bitte einen Titel mit mindestens 3 Zeichen'); return; }
+    var b = []; try { b = JSON.parse(localStorage.getItem('netcook_book')) || []; } catch (e) { b = []; }
+    var q = v('bQuelle');
+    b.unshift({ name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : ''), date: new Date().toLocaleDateString('de-DE') });
+    try { localStorage.setItem('netcook_book', JSON.stringify(b)); } catch (e) { say('Speicher auf dem Gerät ist voll'); return; }
+    if (typeof window.renderBook === 'function') window.renderBook();
+    formOffen = false; renderKopf(); say('In „Meine Rezepte“ gespeichert (nur auf diesem Gerät)');
   }
 
   function speichern() {
@@ -101,6 +194,10 @@
       row.zutaten = v('bZut'); row.zubereitung = v('bZub');
       var p = parseInt(v('bPort'), 10); if (p > 0 && p <= 500) row.portionen = p;
       if (!row.zutaten || !row.zubereitung) { say('Bitte Zutaten und Zubereitung ausfüllen'); return; }
+      var q = v('bQuelle');
+      if (q && !/^(https?:\/\/|Foto: |Buch: )/.test(q)) q = 'Buch: ' + q;
+      row.quelle = q.slice(0, 300);
+      if (!document.getElementById('bRechte').checked) { say('Bitte bestätige, dass du den Inhalt veröffentlichen darf. Sonst: nur privat speichern.'); return; }
     } else {
       row.text = v('bText');
       if (!row.text) { say('Bitte eine Beschreibung schreiben'); return; }
@@ -125,7 +222,7 @@
     var nr = ++ladeNr;
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
     N.abfrage(function () {
-      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,created_at,profiles(name,betrieb,rolle)')
+      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,created_at,profiles(name,betrieb,rolle)')
         .order('created_at', { ascending: false }).limit(50);
       if (filter !== 'alle') q = q.eq('art', filter);
       if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
@@ -161,6 +258,11 @@
       k.appendChild(el('div', { class: 'bText', text: b.zubereitung }));
     } else {
       k.appendChild(el('div', { class: 'bText', text: b.text }));
+    }
+    if (istOffen && b.quelle) {
+      var web = /^https?:\/\//.test(b.quelle);
+      var host = ''; try { host = web ? new URL(b.quelle).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+      k.appendChild(el('div', { class: 'n2', style: 'font-size:.85rem' }, ['Quelle: ', web ? el('a', { href: b.quelle, target: '_blank', rel: 'noopener nofollow ugc', text: host || b.quelle }) : b.quelle.replace(/^(Buch|Foto): /, '')]));
     }
     if (b.tags && b.tags.length) k.appendChild(el('div', { class: 'tags' }, b.tags.map(function (t) {
       return el('button', { class: 'tg', text: t, 'aria-label': 'Nach ' + t + ' suchen', onclick: function () { sucheInput.value = t; suche = t; laden(); } });

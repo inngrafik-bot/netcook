@@ -95,3 +95,7 @@ create policy "Melden" on public.meldungen
 revoke all on public.beitraege from anon;
 revoke all on public.meldungen from anon;
 revoke select, update, delete on public.meldungen from authenticated;
+
+-- Version 5: Quelle für importierte Rezepte, Kontingent für KI-Import (siehe Migration ki_nutzung_public_rls)
+alter table public.beitraege add column if not exists quelle text not null default ''
+  check (quelle = '' or (char_length(quelle) <= 300 and quelle ~ '^(https?://|Foto: |Buch: )'));
