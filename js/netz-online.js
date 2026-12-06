@@ -208,7 +208,7 @@
     try { localStorage.setItem('netcook_agb', AGB_VERSION); } catch (e) {}
     var btn = document.getElementById('nkSend');
     if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet …'; }
-    sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname, data: { agb_version: AGB_VERSION, agb_akzeptiert_am: new Date().toISOString() } } })
+    sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname, data: Object.assign({ agb_version: AGB_VERSION, agb_akzeptiert_am: new Date().toISOString() }, window.NETCOOK_EINLADEN ? window.NETCOOK_EINLADEN.signupDaten() : {}) } })
       .then(function (r) {
         if (r.error) {
           say(fehlerText(r.error));
@@ -327,7 +327,7 @@
     card.appendChild(el('p', { class: 'subT', text: lief ? 'Lade Lieferanten …' : 'Lade Köche …' }));
 
     abfrage(function () {
-      return sb.from('profiles').select('id,rolle,name,betrieb,position,ort,land,kueche,sortiment,liefergebiet,zertifikate,website,whatsapp,tags,bio')
+      return sb.from('profiles').select('id,rolle,name,betrieb,position,ort,land,kueche,sortiment,liefergebiet,zertifikate,website,whatsapp,tags,bio,gruendungspartner')
         .eq('sichtbar', true).eq('rolle', rolle).order('updated_at', { ascending: false }).limit(100);
     }).then(function (r) {
         clear(card);
@@ -343,7 +343,7 @@
           if (k.whatsapp && k.id !== session.user.id) acts.push(el('a', { class: 'nzBtn', href: waLink(k.whatsapp, title), target: '_blank', rel: 'noopener', text: 'Per WhatsApp schreiben' }));
           if (lief && /^https:\/\//.test(k.website || '')) acts.push(el('a', { class: 'nzBtn', href: k.website, target: '_blank', rel: 'noopener nofollow', text: 'Website' }));
           card.appendChild(el('div', { class: 'nz' }, [
-            el('div', { class: 'n1' }, [title, ' ', k.id === session.user.id ? el('span', { class: 'tg', text: 'Du' }) : null]),
+            el('div', { class: 'n1' }, [title, ' ', k.id === session.user.id ? el('span', { class: 'tg', text: 'Du' }) : null, lief && k.gruendungspartner && window.NETCOOK_EINLADEN ? window.NETCOOK_EINLADEN.abzeichen() : null]),
             line2 ? el('div', { class: 'n2', text: line2 }) : null,
             lief && k.sortiment ? el('div', { class: 'n2', text: 'Sortiment: ' + k.sortiment }) : null,
             lief && k.liefergebiet ? el('div', { class: 'n2', text: 'Liefert nach: ' + k.liefergebiet }) : null,
@@ -352,7 +352,8 @@
             chips.length ? el('div', { class: 'tags' }, chips.map(function (t) { return el('span', { class: 'tg', text: t }); })) : null,
             acts.length ? el('div', { class: 'nzActs' }, acts) : null,
             lief ? el('div', { class: 'n2', style: 'font-size:.8rem', text: 'Preise und Lieferzeiten auf Anfrage.' }) : null,
-            k.id !== session.user.id && window.NETCOOK_MELDEN ? window.NETCOOK_MELDEN.knopf('profil', k.id) : null
+            k.id !== session.user.id && window.NETCOOK_MELDEN ? window.NETCOOK_MELDEN.knopf('profil', k.id) : null,
+            lief && window.NETCOOK_EINLADEN ? window.NETCOOK_EINLADEN.adminSchalter(k, function () { renderList(body, rolle); }) : null
           ]));
         });
       });
