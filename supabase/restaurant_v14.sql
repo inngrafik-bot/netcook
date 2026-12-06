@@ -1,0 +1,1 @@
+-- NETCOOK · Version 14: beitraege.restaurant (Name, Ort) und restaurant_url (https), optional (Migration beitraege_restaurant)

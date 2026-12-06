@@ -257,3 +257,6 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .statBahn{background:var(--paper2);border-radius:4px;height:10px;overflow:hidden}
 .statBalken{display:block;height:100%;background:var(--green);border-radius:4px}
 .statZeile b{text-align:right;font-variant-numeric:tabular-nums}
+.bRestaurant{font-size:.9rem;color:var(--soft);margin:.15rem 0 .2rem}
+.bRestaurant a{color:var(--green);font-weight:600}
+#rxRest{width:100%}

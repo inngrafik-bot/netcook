@@ -81,7 +81,7 @@
     });
     return kette.then(function () {
       var b = lesen();
-      b.unshift({ name: eintrag.name, ing: eintrag.ing || '', steps: eintrag.steps || '', fotos: ids, date: new Date().toLocaleDateString('de-DE') });
+      b.unshift({ name: eintrag.name, ing: eintrag.ing || '', steps: eintrag.steps || '', restaurant: (eintrag.restaurant || '').slice(0, 150), fotos: ids, date: new Date().toLocaleDateString('de-DE') });
       try { schreiben(b); } catch (e) { fotosLoeschen(ids); throw e; }
       zeichnen();
     }, function (e) { fotosLoeschen(ids); throw e; });
@@ -122,9 +122,10 @@
     if (!n) { say('Bitte Namen eintippen'); return; }
     var btn = document.querySelector('#v-mybook button[onclick="saveMyRx()"]');
     if (btn) { btn.disabled = true; btn.textContent = gewaehlt.length ? 'Fotos werden gespeichert …' : 'Wird gespeichert …'; }
-    hinzufuegen({ name: n, ing: document.getElementById('rxIng').value.trim(), steps: document.getElementById('rxSteps').value.trim() }, gewaehlt.map(function (f) { return f.datei; }))
+    var restFeld = document.getElementById('rxRest');
+    hinzufuegen({ name: n, ing: document.getElementById('rxIng').value.trim(), steps: document.getElementById('rxSteps').value.trim(), restaurant: restFeld ? restFeld.value.trim().slice(0, 150) : '' }, gewaehlt.map(function (f) { return f.datei; }))
       .then(function () {
-        ['rxName', 'rxIng', 'rxSteps'].forEach(function (id) { document.getElementById(id).value = ''; });
+        ['rxName', 'rxIng', 'rxSteps', 'rxRest'].forEach(function (id) { var f = document.getElementById(id); if (f) f.value = ''; });
         gewaehlt.forEach(function (f) { URL.revokeObjectURL(f.url); }); gewaehlt = []; auswahlZeichnen();
         say('„' + n + '“ gespeichert');
       }, function () { say('Speichern fehlgeschlagen – vielleicht ist der Gerätespeicher voll'); })
@@ -144,6 +145,7 @@
       var karte = el('div', { class: 'myRx' }, [
         el('div', { class: 'rx', text: r.name }),
         el('div', { class: 'mt', text: r.date || '' }),
+        r.restaurant ? el('div', { class: 'bRestaurant' }, ['Auf der Karte bei ', el('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.restaurant), target: '_blank', rel: 'noopener', text: r.restaurant })]) : null,
         (r.fotos && r.fotos.length) ? galerie : null,
         el('div', { class: 'ing', style: 'white-space:pre-line', text: r.ing || '—' }),
         r.steps ? el('div', { class: 'ing', style: 'white-space:pre-line', text: r.steps }) : null,
