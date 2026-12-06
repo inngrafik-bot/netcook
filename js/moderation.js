@@ -35,7 +35,7 @@
     einstieg.hidden = true; istAdmin = false;
     if (!N.session()) return;
     N.sb.from('admins').select('nutzer').eq('nutzer', N.session().user.id).maybeSingle().then(function (r) {
-      istAdmin = !!(r && r.data);
+      istAdmin = !!(r && r.data); window.NETCOOK_IST_ADMIN = istAdmin;
       if (!istAdmin) return;
       N.sb.from('meldungen').select('id', { count: 'exact', head: true }).then(function (c) {
         clear(einstieg); einstieg.hidden = false;

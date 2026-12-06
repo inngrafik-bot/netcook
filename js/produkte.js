@@ -89,7 +89,7 @@
     var t = filterText(such.q);
     N.abfrage(function () {
       var query = N.sb.from('produkte')
-        .select('id,lieferant,name,kategorie,einheit,mindestmenge,lieferzeit_tage,liefertage,herkunft,bio,notiz,updated_at,profiles!inner(betrieb,name,ort,land,liefergebiet,whatsapp,website)')
+        .select('id,lieferant,name,kategorie,einheit,mindestmenge,lieferzeit_tage,liefertage,herkunft,bio,notiz,updated_at,profiles!inner(betrieb,name,ort,land,liefergebiet,whatsapp,website,gruendungspartner)')
         .eq('verfuegbar', true).order('updated_at', { ascending: false }).limit(60);
       if (such.kat) query = query.eq('kategorie', such.kat);
       if (such.bio) query = query.eq('bio', true);
@@ -130,7 +130,7 @@
     return el('article', { class: 'nz' }, [
       el('p', { class: 'eyebrow', text: (KATNAME[p.kategorie] || '') + (p.bio ? ' · Bio' : '') }),
       el('div', { class: 'n1', text: p.name }),
-      el('div', { class: 'n2', text: firma + ' · ' + [f.ort, LAND[f.land]].filter(Boolean).join(', ') }),
+      el('div', { class: 'n2' }, [firma + ' · ' + [f.ort, LAND[f.land]].filter(Boolean).join(', '), f.gruendungspartner && window.NETCOOK_EINLADEN ? ' ' : null, f.gruendungspartner && window.NETCOOK_EINLADEN ? window.NETCOOK_EINLADEN.abzeichen() : null]),
       fakten ? el('div', { class: 'n2', text: fakten }) : null,
       f.liefergebiet ? el('div', { class: 'n2', text: 'Liefergebiet: ' + f.liefergebiet }) : null,
       p.herkunft ? el('div', { class: 'n2', text: 'Herkunft: ' + p.herkunft }) : null,

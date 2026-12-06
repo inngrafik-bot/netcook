@@ -260,3 +260,4 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .bRestaurant{font-size:.9rem;color:var(--soft);margin:.15rem 0 .2rem}
 .bRestaurant a{color:var(--green);font-weight:600}
 #rxRest{width:100%}
+.gpAbzeichen{display:inline-block;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--gold);color:var(--gold);font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}

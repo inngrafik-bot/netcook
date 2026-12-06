@@ -1,0 +1,4 @@
+-- NETCOOK · Version 15: Gründungspartner und Einladungen (Migration gruendungspartner_einladung)
+-- profiles.gruendungspartner: nur Admins dürfen es setzen/entfernen (Trigger intern.gruendungspartner_schuetzen).
+-- nutzung_ereignisse: zusätzliche Ereignisse 'einladung' (verschickt) und 'einladung_geoeffnet' (Link geöffnet).
+-- Bei der Anmeldung über einen Einladungslink: user_metadata.eingeladen_von (verkürzte Konto-Kennung), eingeladen_als.
