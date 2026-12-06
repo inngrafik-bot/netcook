@@ -128,8 +128,8 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="css/theme-b.css?v=20261205l">
-<link rel="stylesheet" href="css/rechtliches.css?v=20261205l">
+<link rel="stylesheet" href="css/theme-b.css?v=20261206a">
+<link rel="stylesheet" href="css/rechtliches.css?v=20261206a">
 </head>
 <body data-ansicht="start">
 <div class="wrap">
@@ -224,6 +224,7 @@ input.filehidden{display:none}
           <input id="rxName" placeholder="Name des Rezepts" aria-label="Name des Rezepts">
           <textarea id="rxIng" placeholder="Zutaten (eine Zeile je Zutat)&#10;z. B.:&#10;200 g Mehl&#10;2 Eier"></textarea>
           <textarea id="rxSteps" placeholder="Zubereitung (Schritte)"></textarea>
+          <input id="rxRest" placeholder="Restaurant, wo es das gibt (optional)" aria-label="Restaurant, wo es das gibt" maxlength="150">
         </div>
         <button class="action dark" onclick="saveMyRx()">Rezept speichern</button>
       </div>
@@ -487,22 +488,22 @@ function netzTab(t){}
 function netzAdd(){}
 
 </script>
-<script src="js/config.js?v=20261205l"></script>
+<script src="js/config.js?v=20261206a"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
-<script src="js/meine-rezepte.js?v=20261205l"></script>
-<script src="js/melden.js?v=20261205l"></script>
-<script src="js/netz-online.js?v=20261205l"></script>
-<script src="js/mitteilungen.js?v=20261205l"></script>
-<script src="js/beitraege.js?v=20261205l"></script>
-<script src="js/produkte.js?v=20261205l"></script>
-<script src="js/start.js?v=20261205l"></script>
-<script src="js/messung.js?v=20261205l"></script>
-<script src="js/marke.js?v=20261205l"></script>
-<script src="js/moderation.js?v=20261205l"></script>
-<script src="js/kalkulation.js?v=20261205l"></script>
-<script src="js/haccp.js?v=20261205l"></script>
-<script src="js/jobs.js?v=20261205l"></script>
-<script src="js/dienstplan.js?v=20261205l"></script>
+<script src="js/meine-rezepte.js?v=20261206a"></script>
+<script src="js/melden.js?v=20261206a"></script>
+<script src="js/netz-online.js?v=20261206a"></script>
+<script src="js/mitteilungen.js?v=20261206a"></script>
+<script src="js/beitraege.js?v=20261206a"></script>
+<script src="js/produkte.js?v=20261206a"></script>
+<script src="js/start.js?v=20261206a"></script>
+<script src="js/messung.js?v=20261206a"></script>
+<script src="js/marke.js?v=20261206a"></script>
+<script src="js/moderation.js?v=20261206a"></script>
+<script src="js/kalkulation.js?v=20261206a"></script>
+<script src="js/haccp.js?v=20261206a"></script>
+<script src="js/jobs.js?v=20261206a"></script>
+<script src="js/dienstplan.js?v=20261206a"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

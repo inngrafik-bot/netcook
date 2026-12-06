@@ -92,6 +92,13 @@
     formBox.appendChild(feld('Stichwörter (mit Komma trennen)', 'bTags', { max: 300, ph: 'Wild, Herbst, Fermentation' }));
     if (formArt === 'rezept') {
       formBox.appendChild(feld('Quelle (bei fremden Rezepten Pflicht)', 'bQuelle', { max: 300, ph: 'https://… oder Buch: Titel, Autor' }));
+      formBox.appendChild(feld('Gibt es das Gericht in einem Restaurant? (optional)', 'bRest', { max: 150, ph: 'z. B. Gasthaus Zur Linde, Salzburg' }));
+      formBox.appendChild(feld('Website des Restaurants (optional)', 'bRestUrl', { type: 'url', max: 300, ph: 'https://…' }));
+      var pr = N.profil && N.profil();
+      setTimeout(function () {
+        var f = document.getElementById('bRest');
+        if (f && !f.value && pr && pr.rolle !== 'lieferant' && pr.betrieb) f.value = [pr.betrieb, pr.ort].filter(Boolean).join(', ');
+      }, 0);
     }
     var re = el('input', { type: 'checkbox', id: 'bRechte', style: 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0' });
     formBox.appendChild(el('label', { for: 'bRechte', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.2rem 0 .6rem;line-height:1.45' }, [re,
@@ -221,7 +228,7 @@
     var titel = v('bTitel');
     if (titel.length < 3) { say('Bitte einen Titel mit mindestens 3 Zeichen'); return; }
     var q = v('bQuelle');
-    var eintrag = { name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : '') };
+    var eintrag = { name: titel, ing: v('bZut'), steps: v('bZub') + (q ? '\n\nQuelle: ' + q : ''), restaurant: v('bRest') || '' };
     if (!window.NETCOOK_BUCH) { say('Speichern nicht möglich'); return; }
     window.NETCOOK_BUCH.hinzufuegen(eintrag, fotos.map(function (f) { return f.datei; })).then(function () {
       fotosLeeren(); formOffen = false; renderKopf(); say('In „Meine Rezepte“ gespeichert (nur auf diesem Gerät)');
@@ -240,6 +247,11 @@
       var q = v('bQuelle');
       if (q && !/^(https?:\/\/|Foto: |Buch: )/.test(q)) q = 'Buch: ' + q;
       row.quelle = q.slice(0, 300);
+      var rest = v('bRest'), restUrl = v('bRestUrl');
+      if (rest && rest.length < 2) { say('Restaurant-Name ist zu kurz'); return; }
+      if (restUrl && !/^https:\/\/[^\s]+\.[^\s]+/.test(restUrl)) { say('Website bitte mit https:// angeben'); return; }
+      row.restaurant = rest ? rest.slice(0, 150) : null;
+      row.restaurant_url = rest && restUrl ? restUrl.slice(0, 300) : null;
 
     } else {
       row.text = v('bText');
@@ -276,7 +288,7 @@
     var nr = ++ladeNr;
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
     N.abfrage(function () {
-      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,bilder,created_at,profiles(name,betrieb,rolle)')
+      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,restaurant,restaurant_url,bilder,created_at,profiles(name,betrieb,rolle)')
         .order('created_at', { ascending: false }).limit(50);
       if (filter !== 'alle') q = q.eq('art', filter);
       if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
@@ -301,6 +313,12 @@
       onclick: function () { offen[b.id] = !istOffen; k.replaceWith(karte(b)); } });
     k.appendChild(el('h3', { class: 'n1', style: 'margin:0' }, [titelBtn]));
     k.appendChild(el('div', { class: 'n2', text: autor + ' · ' + datum(b.created_at) + (b.portionen ? ' · ' + b.portionen + ' Portionen' : '') }));
+    if (b.restaurant) {
+      var ziel = b.restaurant_url && /^https:\/\//.test(b.restaurant_url) ? b.restaurant_url : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.restaurant);
+      k.appendChild(el('div', { class: 'bRestaurant' }, [
+        'Auf der Karte bei ', el('a', { href: ziel, target: '_blank', rel: 'noopener nofollow ugc', text: b.restaurant })
+      ]));
+    }
 
     var bilder = b.bilder || [];
     if (bilder.length && !istOffen) {
