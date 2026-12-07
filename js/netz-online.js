@@ -452,7 +452,7 @@
         onclick: function () { if (abgelaufen) { sb.auth.signOut(); acct.scrollIntoView({ behavior: 'smooth' }); } else window.netzRender(); } })
     ]);
   }
-  var hoerer = [];
+  var hoerer = [], sitzungGeprueft = false;
   window.NETCOOK = {
     sb: sb,
     session: function () { return session; },
@@ -460,7 +460,7 @@
     abfrage: abfrage,
     fehlerBox: fehlerBox,
     agbVersion: AGB_VERSION,
-    beiAnmeldung: function (fn) { hoerer.push(fn); if (session) setTimeout(function () { fn(session); }, 0); },
+    beiAnmeldung: function (fn) { hoerer.push(fn); if (session || sitzungGeprueft) setTimeout(function () { fn(session); }, 0); },
     zumKonto: function () { if (typeof window.go === 'function') window.go('netz'); acct.scrollIntoView({ behavior: 'smooth' }); }
   };
   function melden() { hoerer.forEach(function (fn) { try { fn(session); } catch (e) {} }); }
@@ -480,7 +480,7 @@
   }
 
   if (ready) {
-    linkEinloesen().then(function () { return sb.auth.getSession(); }).then(function (r) { session = r.data.session; loadProfile(); melden(); });
+    linkEinloesen().then(function () { return sb.auth.getSession(); }).then(function (r) { session = r.data.session; sitzungGeprueft = true; loadProfile(); melden(); });
     sb.auth.onAuthStateChange(function (_e, s) { session = s; loadProfile(); melden(); });
   }
   renderKonto();

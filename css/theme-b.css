@@ -293,3 +293,5 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 .chatSenden{width:44px;height:44px;border-radius:50%;border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .chatSenden:disabled{opacity:.5}
 [hidden]{display:none!important}
+.sitzungHinweis{margin:-.4rem 0 1rem;padding:.8rem 1rem;border-radius:12px;background:var(--greenbg);font-size:.92rem;line-height:1.5}
+.sitzungHinweis p{margin:0}
