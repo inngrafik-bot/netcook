@@ -128,8 +128,8 @@ input.filehidden{display:none}
 .star{color:var(--gold)}
 @media(max-width:600px){.modal .two{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="css/theme-b.css?v=20261206b">
-<link rel="stylesheet" href="css/rechtliches.css?v=20261206b">
+<link rel="stylesheet" href="css/theme-b.css?v=20261207a">
+<link rel="stylesheet" href="css/rechtliches.css?v=20261207a">
 </head>
 <body data-ansicht="start">
 <div class="wrap">
@@ -254,6 +254,11 @@ input.filehidden{display:none}
       <div id="jobsRoot"></div>
     </section>
 
+    <!-- ═══ NACHRICHTEN ═══ -->
+    <section class="view werkzeug" id="v-chat">
+      <div id="chatRoot"></div>
+    </section>
+
     <!-- ═══ MODERATION (nur Admins) ═══ -->
     <section class="view" id="v-admin">
       <div id="modRoot"></div>
@@ -309,7 +314,7 @@ input.filehidden{display:none}
 /* ================= CORE ================= */
 function go(v){
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
-  var navV=({mybook:'rezepte',photos:'rezepte',week:'start',admin:'netz',kalk:'start',haccp:'start',jobs:'netz'})[v]||v;
+  var navV=({mybook:'rezepte',photos:'rezepte',week:'start',admin:'netz',kalk:'start',haccp:'start',jobs:'netz',chat:'netz'})[v]||v;
   document.querySelectorAll('.tb').forEach(function(t){var on=t.dataset.v===navV;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   window.scrollTo({top:0});
   document.body.setAttribute('data-ansicht',v);
@@ -488,23 +493,24 @@ function netzTab(t){}
 function netzAdd(){}
 
 </script>
-<script src="js/config.js?v=20261206b"></script>
+<script src="js/config.js?v=20261207a"></script>
 <script src="js/vendor/supabase-2.120.0.js"></script>
-<script src="js/meine-rezepte.js?v=20261206b"></script>
-<script src="js/melden.js?v=20261206b"></script>
-<script src="js/netz-online.js?v=20261206b"></script>
-<script src="js/mitteilungen.js?v=20261206b"></script>
-<script src="js/beitraege.js?v=20261206b"></script>
-<script src="js/produkte.js?v=20261206b"></script>
-<script src="js/start.js?v=20261206b"></script>
-<script src="js/messung.js?v=20261206b"></script>
-<script src="js/einladen.js?v=20261206b"></script>
-<script src="js/marke.js?v=20261206b"></script>
-<script src="js/moderation.js?v=20261206b"></script>
-<script src="js/kalkulation.js?v=20261206b"></script>
-<script src="js/haccp.js?v=20261206b"></script>
-<script src="js/jobs.js?v=20261206b"></script>
-<script src="js/dienstplan.js?v=20261206b"></script>
+<script src="js/meine-rezepte.js?v=20261207a"></script>
+<script src="js/melden.js?v=20261207a"></script>
+<script src="js/netz-online.js?v=20261207a"></script>
+<script src="js/mitteilungen.js?v=20261207a"></script>
+<script src="js/beitraege.js?v=20261207a"></script>
+<script src="js/produkte.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
+<script src="js/messung.js?v=20261207a"></script>
+<script src="js/einladen.js?v=20261207a"></script>
+<script src="js/chat.js?v=20261207a"></script>
+<script src="js/marke.js?v=20261207a"></script>
+<script src="js/moderation.js?v=20261207a"></script>
+<script src="js/kalkulation.js?v=20261207a"></script>
+<script src="js/haccp.js?v=20261207a"></script>
+<script src="js/jobs.js?v=20261207a"></script>
+<script src="js/dienstplan.js?v=20261207a"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

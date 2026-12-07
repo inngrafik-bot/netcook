@@ -9,7 +9,7 @@
   if (!root || !N || !N.sb) return;
   var GRUND = { urheberrecht: 'Urheberrecht', unangemessen: 'Unangemessen', spam: 'Werbung / Spam', falsch: 'Fachlich gefährlich/falsch bzw. Pflichtangaben fehlen',
     diskriminierung: 'Diskriminierung', datenschutz: 'Rechte anderer / Datenschutz', betrug: 'Betrug / Fake', sonstiges: 'Sonstiges' };
-  var ART = { beitrag: 'Beitrag', profil: 'Profil', produkt: 'Produkt', job: 'Jobanzeige' };
+  var ART = { beitrag: 'Beitrag', profil: 'Profil', produkt: 'Produkt', job: 'Jobanzeige', chat: 'Verhalten im Chat' };
   var WIDERSPRUCH = 'Du kannst innerhalb von sechs Monaten per E-Mail an die im Impressum genannte Kontaktstelle widersprechen; wir prüfen den Fall dann erneut. Der Rechtsweg steht dir offen.';
   var istAdmin = false;
 
@@ -67,7 +67,7 @@
       clear(liste);
       if (r.error) { liste.appendChild(el('p', { class: 'subT', text: 'Fehler beim Laden.' })); return; }
       if (!r.data.length) { liste.appendChild(el('p', { class: 'subT', text: 'Keine offenen Meldungen.' })); return; }
-      var gruppen = {}, ids = { beitrag: [], profil: [], produkt: [], job: [] };
+      var gruppen = {}, ids = { beitrag: [], profil: [], produkt: [], job: [], chat: [] };
       r.data.forEach(function (m) {
         var k = schluessel(m);
         if (!gruppen[k]) { gruppen[k] = []; ids[m.art].push(m.art === 'beitrag' ? m.beitrag : m.ziel); }
@@ -79,13 +79,17 @@
       }
       Promise.all([
         hole('beitraege', 'id,autor,art,titel,text,zutaten,zubereitung,quelle,bilder,created_at', ids.beitrag),
-        hole('profiles', 'id,name,betrieb,ort,bio,kueche,sortiment,sichtbar', ids.profil),
+        hole('profiles', 'id,name,betrieb,ort,bio,kueche,sortiment,sichtbar', ids.profil.concat(ids.chat)),
         hole('produkte', 'id,lieferant,name,notiz,herkunft', ids.produkt),
         hole('jobs', 'id,autor,titel,text,ort,gehalt', ids.job)
       ]).then(function (res) {
         var map = {};
         res[0].forEach(function (x) { map['beitrag:' + x.id] = { besitzer: x.autor, titel: x.titel, text: (x.art === 'rezept' ? (x.zutaten || '') + '\n' + (x.zubereitung || '') : (x.text || '')), quelle: x.quelle, bilder: x.bilder || [] }; });
-        res[1].forEach(function (x) { map['profil:' + x.id] = { besitzer: x.id, titel: x.betrieb || x.name || 'Profil', text: [x.ort, x.kueche, x.sortiment, x.bio].filter(Boolean).join('\n'), sichtbar: x.sichtbar }; });
+        res[1].forEach(function (x) {
+          var eintrag = { besitzer: x.id, titel: x.betrieb || x.name || 'Profil', text: [x.ort, x.kueche, x.sortiment, x.bio].filter(Boolean).join('\n'), sichtbar: x.sichtbar };
+          map['profil:' + x.id] = eintrag;
+          map['chat:' + x.id] = { besitzer: x.id, titel: eintrag.titel, text: 'Private Nachrichten sind für Netcook nicht lesbar. Entscheide anhand der Schilderung der Meldenden.\n\n' + eintrag.text, sichtbar: x.sichtbar };
+        });
         res[2].forEach(function (x) { map['produkt:' + x.id] = { besitzer: x.lieferant, titel: x.name, text: [x.herkunft, x.notiz].filter(Boolean).join('\n') }; });
         res[3].forEach(function (x) { map['job:' + x.id] = { besitzer: x.autor, titel: x.titel, text: [x.ort, x.gehalt ? 'Gehalt: ' + x.gehalt : '', x.text].filter(Boolean).join('\n') }; });
         Object.keys(gruppen).sort(function (a, b) { return gruppen[b].length - gruppen[a].length; }).forEach(function (k) {
@@ -124,7 +128,7 @@
     begr.value = 'Verstoß gegen die Nutzungsbedingungen: ' + gruendeText + '.';
     c.appendChild(begr);
     var acts = el('div', { class: 'nzActs' });
-    var entfernenText = art === 'profil' ? 'Profil ausblenden' : 'Entfernen';
+    var entfernenText = (art === 'profil' || art === 'chat') ? 'Profil ausblenden' : 'Entfernen';
     acts.appendChild(el('button', { class: 'nzBtn', style: 'background:#9B3B26;border-color:#9B3B26', text: entfernenText, onclick: function (ev) {
       var b = ev.currentTarget;
       if (b.dataset.sicher !== '1') { b.dataset.sicher = '1'; b.textContent = 'Wirklich? Nochmal tippen'; return; }
@@ -132,9 +136,9 @@
       entfernen(art, zielId, ziel).then(function (ok) {
         if (!ok) { b.disabled = false; say('Entfernen fehlgeschlagen'); return; }
         var grund = begr.value.trim() || ('Verstoß gegen die Nutzungsbedingungen: ' + gruendeText + '.');
-        var wasText = art === 'profil' ? 'Dein Profil wurde ausgeblendet' : ('Dein Inhalt „' + ziel.titel + '“ wurde entfernt');
+        var wasText = (art === 'profil' || art === 'chat') ? 'Dein Profil wurde ausgeblendet' : ('Dein Inhalt „' + ziel.titel + '“ wurde entfernt');
         var rows = [{ empfaenger: ziel.besitzer, titel: wasText, text: grund + '\n\nDie Entscheidung wurde nach einer Meldung von einem Menschen geprüft, nicht automatisiert. ' + WIDERSPRUCH }];
-        melder.forEach(function (u) { rows.push({ empfaenger: u, titel: 'Deine Meldung wurde geprüft', text: 'Danke für deine Meldung zu „' + ziel.titel + '“. Wir haben den Inhalt ' + (art === 'profil' ? 'ausgeblendet' : 'entfernt') + '.' }); });
+        melder.forEach(function (u) { rows.push({ empfaenger: u, titel: 'Deine Meldung wurde geprüft', text: 'Danke für deine Meldung zu „' + ziel.titel + '“. Wir haben ' + ((art === 'profil' || art === 'chat') ? 'das Profil ausgeblendet' : 'den Inhalt entfernt') + '.' }); });
         return mitteilen(rows).then(function () { return loescheMeldungen(art, zielId); }).then(function () { say('Erledigt – Betroffene und Meldende wurden informiert'); laden(); pruefen(); });
       });
     } }));
@@ -159,7 +163,7 @@
       if (ziel.bilder && ziel.bilder.length) N.sb.storage.from('beitragsbilder').remove(ziel.bilder).then(function () {}, function () {});
       return true;
     });
-    if (art === 'profil') return N.sb.from('profiles').update({ sichtbar: false }).eq('id', zielId).then(function (r) { return !r.error; });
+    if (art === 'profil' || art === 'chat') return N.sb.from('profiles').update({ sichtbar: false }).eq('id', zielId).then(function (r) { return !r.error; });
     if (art === 'produkt') return N.sb.from('produkte').delete().eq('id', zielId).then(function (r) { return !r.error; });
     if (art === 'job') return N.sb.from('jobs').delete().eq('id', zielId).then(function (r) { return !r.error; });
     return Promise.resolve(false);

@@ -121,10 +121,11 @@
     ].filter(Boolean).join(' · ');
     var acts = [];
     var ich = N.session() && p.lieferant === N.session().user.id;
+    if (!ich && window.NETCOOK_CHAT) acts.push(window.NETCOOK_CHAT.knopf(p.lieferant, 'Im Chat anfragen'));
     if (f.whatsapp && !ich) {
       var text = 'Hallo ' + firma + ', ich habe Sie auf Netcook gefunden und interessiere mich für „' + p.name + '“. ' +
         'Welchen Preis und welche Lieferzeit hätten Sie für [MENGE] nach [ORT]?';
-      acts.push(el('a', { class: 'nzBtn', href: 'https://wa.me/' + f.whatsapp.replace(/^\+/, '') + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', text: 'Preis anfragen' }));
+      acts.push(el('a', { class: 'nzBtn', href: 'https://wa.me/' + f.whatsapp.replace(/^\+/, '') + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', text: 'Per WhatsApp', style: 'background:transparent;color:var(--green)' }));
     }
     if (/^https:\/\//.test(f.website || '')) acts.push(el('a', { class: 'nzBtn', href: f.website, target: '_blank', rel: 'noopener nofollow', text: 'Website' }));
     return el('article', { class: 'nz' }, [

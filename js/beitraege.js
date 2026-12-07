@@ -370,7 +370,7 @@
         acts.appendChild(el('button', { class: 'nzBtn', text: 'Meldung senden', onclick: function () { meldenSenden(b, sel.value); } }));
         acts.appendChild(el('button', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', text: 'Abbrechen', onclick: function () { meldeOffen = null; k.replaceWith(karte(b)); } }));
       } else {
-        acts.appendChild(el('button', { class: 'nzBtn', style: 'background:transparent;color:var(--mute);border-color:var(--line2)', text: 'Melden', onclick: function () { meldeOffen = b.id; k.replaceWith(karte(b)); } }));
+        if (window.NETCOOK_MELDEN) acts.appendChild(window.NETCOOK_MELDEN.mehrMenue('Regelverstoß an Netcook melden', function () { meldeOffen = b.id; k.replaceWith(karte(b)); }));
       }
       k.appendChild(acts);
     }
