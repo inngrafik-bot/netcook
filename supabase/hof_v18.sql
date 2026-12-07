@@ -1,0 +1,1 @@
+-- NETCOOK · Version 18: Vom Hof in die Küche (Migration vom_hof_in_die_kueche): hof_folgen (öffentlich lesbar wenn veröffentlicht, Admins schreiben), Bucket hofbilder, Funktion netcook_kontakt().
