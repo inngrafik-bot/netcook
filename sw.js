@@ -3,12 +3,12 @@
    - HTML: zuerst Netz, sonst Cache (damit Updates sofort ankommen)
    - Eigene statische Dateien: Cache, im Hintergrund aktualisieren
    - Supabase und andere fremde Adressen: nie cachen (Daten und Anmeldung immer frisch) */
-const VERSION = 'netcook-2026-12-07-b';
+const VERSION = 'netcook-2026-12-07-c';
 const HUELLE = [
   './', './index.html', './impressum.html', './datenschutz.html', './nutzungsbedingungen.html', './manifest.json',
-  './css/theme-b.css?v=20261207b', './css/rechtliches.css?v=20261207b',
-  './js/config.js?v=20261207b', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js?v=20261207b', './js/melden.js?v=20261207b', './js/netz-online.js?v=20261207b', './js/mitteilungen.js?v=20261207b',
-  './js/beitraege.js?v=20261207b', './js/produkte.js?v=20261207b', './js/start.js?v=20261207b', './js/messung.js?v=20261207b', './js/einladen.js?v=20261207b', './js/chat.js?v=20261207b', './js/aushelfen.js?v=20261207b', './js/marke.js?v=20261207b', './js/moderation.js?v=20261207b', './js/kalkulation.js?v=20261207b', './js/haccp.js?v=20261207b', './js/jobs.js?v=20261207b', './js/dienstplan.js?v=20261207b',
+  './css/theme-b.css?v=20261207c', './css/rechtliches.css?v=20261207c',
+  './js/config.js?v=20261207c', './js/vendor/supabase-2.120.0.js', './js/meine-rezepte.js?v=20261207c', './js/melden.js?v=20261207c', './js/netz-online.js?v=20261207c', './js/mitteilungen.js?v=20261207c',
+  './js/beitraege.js?v=20261207c', './js/produkte.js?v=20261207c', './js/start.js?v=20261207c', './js/messung.js?v=20261207c', './js/sitzung.js?v=20261207c', './js/einladen.js?v=20261207c', './js/chat.js?v=20261207c', './js/aushelfen.js?v=20261207c', './js/marke.js?v=20261207c', './js/moderation.js?v=20261207c', './js/kalkulation.js?v=20261207c', './js/haccp.js?v=20261207c', './js/jobs.js?v=20261207c', './js/dienstplan.js?v=20261207c',
   './fonts/inter-latin-wght-normal.woff2', './fonts/fraunces-latin-wght-normal.woff2',
   './icons/netcook-192.png', './icons/netcook-512.png', './icons/netcook-180.png', './icons/favicon-32.png', './icons/favicon-16.png', './icons/logo-mark-96.png', './icons/logo-siegel-480.png'
 ];
