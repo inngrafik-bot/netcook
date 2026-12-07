@@ -295,3 +295,25 @@ textarea.bFeld{resize:vertical;line-height:1.5}
 [hidden]{display:none!important}
 .sitzungHinweis{margin:-.4rem 0 1rem;padding:.8rem 1rem;border-radius:12px;background:var(--greenbg);font-size:.92rem;line-height:1.5}
 .sitzungHinweis p{margin:0}
+/* ── Vom Hof in die Küche ── */
+.hofKarte{display:block;width:100%;padding:0;border:0;background:var(--paper2);border-radius:14px;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.hofKarte img,.hofPlatzhalter{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.hofPlatzhalter{display:flex;align-items:center;justify-content:center;background:var(--green);color:#fff;font-family:var(--serif);font-size:1.3rem}
+.hofKarteText{display:flex;flex-direction:column;gap:.15rem;padding:.7rem .9rem .9rem}
+.hofKarteText b{font-family:var(--serif);font-size:1.15rem}
+.hofKarteText span{color:var(--soft);font-size:.88rem}
+.hofRaster{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:1rem}
+.hofSpieler{position:relative;width:100%;aspect-ratio:16/9;background:#1b1a17;border-radius:12px;overflow:hidden;margin:.8rem 0}
+.hofSpieler iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hofStart{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:#1b1a17;cursor:pointer;color:#fff}
+.hofStart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.hofPlay{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(47,86,65,.92);display:flex;align-items:center;justify-content:center;font-size:1.6rem;padding-left:4px}
+.hofDsgvo{position:absolute;left:0;right:0;bottom:0;padding:.5rem .8rem;font-size:.72rem;background:rgba(0,0,0,.55);text-align:center}
+.hofKapitel{list-style:none;padding:0;margin:.4rem 0 0}
+.hofKapitel button{display:flex;gap:.7rem;align-items:center;width:100%;min-height:48px;padding:.4rem .2rem;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hofKapitel li.an button{color:var(--green);font-weight:700}
+.hofKapitel .nr{width:28px;height:28px;border-radius:50%;background:var(--greenbg);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.hofKapitel .dauer{margin-left:auto;color:var(--soft);font-size:.82rem}
+.hofH3{font-size:1rem;margin:.8rem 0 .3rem}
+.hofKapEdit{display:flex;flex-direction:column;gap:.4rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.hofEditBild{width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin:.4rem 0}
