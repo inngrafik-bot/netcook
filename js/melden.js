@@ -6,6 +6,7 @@
     chat: [['unangemessen', 'Belästigung oder Beleidigung'], ['spam', 'Werbung / Spam'], ['betrug', 'Betrug'], ['sonstiges', 'Sonstiges']],
     profil: [['unangemessen', 'Beleidigend oder unangemessen'], ['betrug', 'Fake-Profil oder Betrug'], ['datenschutz', 'Verletzt Rechte anderer (Daten, Fotos)'], ['spam', 'Werbung / Spam'], ['sonstiges', 'Sonstiges']],
     produkt: [['falsch', 'Irreführende oder gefährliche Angaben'], ['betrug', 'Betrug'], ['spam', 'Werbung / Spam'], ['urheberrecht', 'Urheberrecht / Marke'], ['sonstiges', 'Sonstiges']],
+    anfrage: [['spam', 'Werbung / Spam'], ['unangemessen', 'Unangemessen'], ['betrug', 'Betrug'], ['sonstiges', 'Sonstiges']],
     job: [['diskriminierung', 'Diskriminierend (z. B. nicht geschlechtsneutral)'], ['falsch', 'Pflichtangaben fehlen oder falsch (z. B. Gehalt)'], ['betrug', 'Unseriös oder Betrug'], ['spam', 'Werbung / Spam'], ['sonstiges', 'Sonstiges']]
   };
 

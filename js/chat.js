@@ -9,7 +9,7 @@
   var root = document.getElementById('chatRoot');
   if (!N || !N.sb || !root) return;
 
-  var unterhaltungen = [], namen = {}, offen = null, nachrichten = [], kanal = null, timer = null;
+  var unterhaltungen = [], namen = {}, offen = null, nachrichten = [], kanal = null, timer = null, vorlage = '';
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -130,6 +130,7 @@
     var senden = el('button', { class: 'chatSenden', 'aria-label': 'Senden', type: 'button' });
     senden.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>';
     ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
+    if (vorlage) { ta.value = vorlage; vorlage = ''; setTimeout(function () { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }, 150); }
     function schicken() {
       var t = ta.value.trim(); if (!t) return;
       senden.disabled = true;
@@ -186,7 +187,8 @@
   }
 
   /* ---------- Unterhaltung mit jemandem öffnen (aus Netzwerk, Einkauf, Jobs) ---------- */
-  function mit(andererId) {
+  function mit(andererId, text) {
+    if (text) vorlage = String(text).slice(0, 1000);
     var meine = ich();
     if (!meine) { say('Bitte zuerst anmelden'); N.zumKonto(); return; }
     if (andererId === meine) return;
