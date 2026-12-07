@@ -1,0 +1,1 @@
+-- NETCOOK · Version 17: aushilfe_anfragen (Migration aushelfen): Mitglieder fragen, wer mit einem Produkt aushelfen kann; 7 Tage sichtbar, Meldeart 'anfrage'.

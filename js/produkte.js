@@ -102,10 +102,12 @@
       if (r.error) { ergebnis.appendChild(N.fehlerBox(r)); return; }
       if (!r.data.length) {
         ergebnis.appendChild(el('p', { class: 'subT', text: t ? 'Noch kein Lieferant führt „' + such.q + '“. Das Netzwerk wächst gerade.' : 'Noch keine Produkte eingetragen.' }));
+        if (t && window.NETCOOK_AUSHELFEN) ergebnis.appendChild(el('button', { class: 'action dark', style: 'width:auto;padding:0 1.3rem', text: 'Kolleg:innen fragen, wer aushelfen kann', onclick: function () { window.NETCOOK_AUSHELFEN.fragen(such.q); } }));
         return;
       }
       ergebnis.appendChild(el('p', { class: 'subT', style: 'font-size:.85rem', text: r.data.length + (r.data.length === 1 ? ' Treffer' : ' Treffer') }));
       r.data.forEach(function (p) { ergebnis.appendChild(treffer(p)); });
+      if (t && window.NETCOOK_AUSHELFEN) ergebnis.appendChild(el('button', { class: 'linkBtn', style: 'padding:.8rem 0', text: 'Eilig? Kolleg:innen fragen, wer mit „' + such.q + '“ aushelfen kann', onclick: function () { window.NETCOOK_AUSHELFEN.fragen(such.q); } }));
     });
   }
 
