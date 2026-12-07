@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var GRUENDE = {
+    chat: [['unangemessen', 'Belästigung oder Beleidigung'], ['spam', 'Werbung / Spam'], ['betrug', 'Betrug'], ['sonstiges', 'Sonstiges']],
     profil: [['unangemessen', 'Beleidigend oder unangemessen'], ['betrug', 'Fake-Profil oder Betrug'], ['datenschutz', 'Verletzt Rechte anderer (Daten, Fotos)'], ['spam', 'Werbung / Spam'], ['sonstiges', 'Sonstiges']],
     produkt: [['falsch', 'Irreführende oder gefährliche Angaben'], ['betrug', 'Betrug'], ['spam', 'Werbung / Spam'], ['urheberrecht', 'Urheberrecht / Marke'], ['sonstiges', 'Sonstiges']],
     job: [['diskriminierung', 'Diskriminierend (z. B. nicht geschlechtsneutral)'], ['falsch', 'Pflichtangaben fehlen oder falsch (z. B. Gehalt)'], ['betrug', 'Unseriös oder Betrug'], ['spam', 'Werbung / Spam'], ['sonstiges', 'Sonstiges']]
@@ -24,11 +25,17 @@
   function knopf(art, zielId) {
     var N = window.NETCOOK;
     var box = el('div', { class: 'meldeBox' });
-    var auf = el('button', { class: 'meldeLink', type: 'button', text: 'Melden', 'aria-expanded': 'false' });
+    var auf = el('button', { class: 'meldeLink', type: 'button', text: 'Regelverstoß an Netcook melden', 'aria-expanded': 'false' });
     var form = el('div', { class: 'meldeForm', hidden: 'hidden' });
     auf.addEventListener('click', function (ev) {
       ev.stopPropagation();
       form.hidden = !form.hidden; auf.setAttribute('aria-expanded', String(!form.hidden));
+    });
+    var mehr = el('button', { class: 'mehrBtn', type: 'button', 'aria-label': 'Weitere Optionen', 'aria-expanded': 'false', text: '···' });
+    var menue = el('div', { class: 'mehrMenue', hidden: 'hidden' });
+    mehr.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      menue.hidden = !menue.hidden; mehr.setAttribute('aria-expanded', String(!menue.hidden));
     });
     var sel = el('select', { class: 'bFeld', 'aria-label': 'Grund der Meldung' });
     (GRUENDE[art] || GRUENDE.profil).forEach(function (g) { sel.appendChild(el('option', { value: g[0], text: g[1] })); });
@@ -50,8 +57,18 @@
     });
     form.appendChild(sel); form.appendChild(ta); form.appendChild(senden);
     form.addEventListener('click', function (ev) { ev.stopPropagation(); });
-    box.appendChild(auf); box.appendChild(form);
+    menue.appendChild(auf); menue.appendChild(form);
+    box.appendChild(mehr); box.appendChild(menue);
     return box;
   }
-  window.NETCOOK_MELDEN = { knopf: knopf };
+  // Nur das „···“-Menü mit einem eigenen Eintrag (z. B. für Beiträge mit eigenem Meldeformular)
+  function mehrMenue(text, aktion) {
+    var box = el('div', { class: 'meldeBox' });
+    var mehr = el('button', { class: 'mehrBtn', type: 'button', 'aria-label': 'Weitere Optionen', 'aria-expanded': 'false', text: '···' });
+    var menue = el('div', { class: 'mehrMenue', hidden: 'hidden' }, [el('button', { class: 'meldeLink', type: 'button', text: text, onclick: function (ev) { ev.stopPropagation(); aktion(); } })]);
+    mehr.addEventListener('click', function (ev) { ev.stopPropagation(); menue.hidden = !menue.hidden; mehr.setAttribute('aria-expanded', String(!menue.hidden)); });
+    box.appendChild(mehr); box.appendChild(menue);
+    return box;
+  }
+  window.NETCOOK_MELDEN = { knopf: knopf, mehrMenue: mehrMenue };
 })();

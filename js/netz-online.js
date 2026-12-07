@@ -81,14 +81,17 @@
       return;
     }
     if (!session) {
-      acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Code per Mail, ein Passwort brauchst du nicht. Danach bleibst du auf diesem Gerät angemeldet.' }));
+      if (loginArt === 'passwort') { passwortLogin(); return; }
+      acct.appendChild(el('p', { class: 'subT', text: 'Melde dich mit deiner E-Mail an. Du bekommst einen Code per Mail. Danach bleibst du auf diesem Gerät angemeldet – und kannst ein Passwort festlegen, dann geht es künftig ohne Code.' }));
       acct.appendChild(field('E-Mail', 'nkMail', '', { type: 'email', max: 200, ph: 'name@restaurant.at' }));
+      var mailFeld = document.getElementById('nkMail'); if (mailFeld) mailFeld.setAttribute('autocomplete', 'username');
       var agb = el('input', { type: 'checkbox', id: 'nkAgb' });
       agb.style.cssText = 'width:24px;height:24px;accent-color:var(--green);flex-shrink:0';
       acct.appendChild(el('label', { for: 'nkAgb', style: 'display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;margin:.6rem 0;line-height:1.45' }, [agb,
         el('span', {}, ['Ich akzeptiere die ', el('a', { href: 'nutzungsbedingungen.html', text: 'Nutzungsbedingungen' }), ' und habe die ', el('a', { href: 'datenschutz.html', text: 'Datenschutzerklärung' }), ' gelesen.'])]));
       acct.appendChild(el('button', { class: 'action dark', id: 'nkSend', text: 'Code per Mail schicken', onclick: sendLink }));
       acct.appendChild(el('div', { id: 'nkHinweis', 'aria-live': 'polite' }));
+      acct.appendChild(el('button', { class: 'linkBtn', style: 'padding:.8rem 0 0', text: 'Ich habe ein Passwort – mit Passwort anmelden', onclick: function () { loginArt = 'passwort'; renderKonto(); } }));
       return;
     }
 
@@ -97,8 +100,10 @@
       acct.appendChild(el('p', { class: 'subT', text: (p.rolle === 'lieferant' ? (p.betrieb || p.name) : p.name) + ' · ' +
         (p.rolle === 'lieferant' ? 'Lieferant' : 'Koch / Köchin') + ' · ' + (p.sichtbar ? 'im Netzwerk sichtbar' : 'nicht sichtbar') }));
       acct.appendChild(el('button', { class: 'action', style: 'width:auto;padding:0 1.4rem', text: 'Profil bearbeiten', onclick: function () { editing = true; renderKonto(); } }));
+      acct.appendChild(passwortKarte());
       return;
     }
+    acct.appendChild(passwortKarte());
     acct.appendChild(el('p', { class: 'subT', text: 'Angemeldet als ' + (session.user.email || '') }));
     var rolle = formRolle || p.rolle || 'koch';
     var lief = rolle === 'lieferant';
@@ -220,6 +225,69 @@
         zeigeGesendet(mail);
       });
   }
+  /* ---------- Anmelden mit Passwort (optional, nach dem ersten Code) ---------- */
+  var loginArt = (function () { try { return localStorage.getItem('netcook_login') === 'passwort' ? 'passwort' : 'code'; } catch (e) { return 'code'; } })();
+  function passwortLogin() {
+    acct.appendChild(el('p', { class: 'subT', text: 'Mit E-Mail und Passwort anmelden. Dein iPhone bzw. Browser kann beides für dich speichern.' }));
+    var form = el('form', { autocomplete: 'on', onsubmit: function (e) { e.preventDefault(); los(); } });
+    var mail = el('input', { type: 'email', id: 'nkPwMail', name: 'email', autocomplete: 'username', placeholder: 'name@restaurant.at', 'aria-label': 'E-Mail', class: 'bFeld', required: 'required' });
+    var pw = el('input', { type: 'password', id: 'nkPw', name: 'password', autocomplete: 'current-password', placeholder: 'Passwort', 'aria-label': 'Passwort', class: 'bFeld', required: 'required' });
+    mail.style.marginBottom = '.5rem';
+    var btn = el('button', { class: 'action dark', type: 'submit', id: 'nkPwOk', text: 'Anmelden' });
+    form.appendChild(mail); form.appendChild(pw); form.appendChild(btn);
+    acct.appendChild(form);
+    acct.appendChild(el('button', { class: 'linkBtn', style: 'padding:.8rem 0 0', text: 'Passwort vergessen oder noch keins? Mit Code per Mail anmelden', onclick: function () { loginArt = 'code'; try { localStorage.setItem('netcook_login', 'code'); } catch (e) {} renderKonto(); } }));
+    function los() {
+      var m = mail.value.trim().toLowerCase(), p = pw.value;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { say('Bitte eine gültige E-Mail eingeben'); return; }
+      if (!p) { say('Bitte das Passwort eingeben'); return; }
+      btn.disabled = true; btn.textContent = 'Wird geprüft …';
+      sb.auth.signInWithPassword({ email: m, password: p }).then(function (r) {
+        btn.disabled = false; btn.textContent = 'Anmelden';
+        if (r.error) { say(/invalid/i.test(r.error.message || '') ? 'E-Mail oder Passwort stimmt nicht. Kein Passwort festgelegt? Dann mit Code anmelden.' : fehlerText(r.error)); return; }
+        if (window.NETCOOK_MESSUNG) window.NETCOOK_MESSUNG.zaehle('login_passwort');
+        say('Du bist angemeldet ✓');
+      });
+    }
+  }
+  function passwortKarte() {
+    var meta = (session && session.user && session.user.user_metadata) || {};
+    var box = el('div', { class: 'pwKarte' });
+    var offen = !meta.hat_passwort;
+    function formular() {
+      var f = el('form', { onsubmit: function (e) { e.preventDefault(); speichern(); } });
+      f.appendChild(el('input', { type: 'email', name: 'email', autocomplete: 'username', value: session.user.email || '', readonly: 'readonly', hidden: 'hidden', 'aria-hidden': 'true' }));
+      var pw = el('input', { type: 'password', name: 'new-password', autocomplete: 'new-password', minlength: '8', placeholder: 'Neues Passwort (mind. 8 Zeichen)', 'aria-label': 'Neues Passwort', class: 'bFeld' });
+      var btn = el('button', { class: 'action dark', type: 'submit', style: 'width:auto;padding:0 1.3rem', text: 'Passwort speichern' });
+      f.appendChild(pw); f.appendChild(btn);
+      function speichern() {
+        var p = pw.value;
+        if (p.length < 8) { say('Bitte mindestens 8 Zeichen'); return; }
+        if (/^(.)\1+$/.test(p) || /^(12345678|passwort|password)/i.test(p)) { say('Bitte ein weniger leicht zu erratendes Passwort wählen'); return; }
+        btn.disabled = true;
+        sb.auth.updateUser({ password: p, data: { hat_passwort: true } }).then(function (r) {
+          btn.disabled = false;
+          if (r.error) { say(/same|different/i.test(r.error.message || '') ? 'Das ist schon dein aktuelles Passwort' : (/weak|short|characters/i.test(r.error.message || '') ? 'Passwort ist zu schwach' : fehlerText(r.error))); return; }
+          try { localStorage.setItem('netcook_login', 'passwort'); } catch (e) {}
+          if (window.NETCOOK_MESSUNG) window.NETCOOK_MESSUNG.zaehle('passwort_gesetzt');
+          say('Passwort gespeichert – künftig geht die Anmeldung ohne Code');
+          if (r.data && r.data.user) session.user = r.data.user;
+          renderKonto();
+        });
+      }
+      return f;
+    }
+    if (offen) {
+      box.appendChild(el('p', { class: 'subT', style: 'margin:.2rem 0 .5rem' }, [el('strong', { text: 'Schneller anmelden: ' }), 'Leg ein Passwort fest. Dann brauchst du keinen Code mehr, und dein iPhone kann es für dich speichern.']));
+      box.appendChild(formular());
+    } else {
+      var auf = el('button', { class: 'linkBtn', style: 'padding:.4rem 0', text: 'Passwort ändern' });
+      auf.addEventListener('click', function () { auf.replaceWith(formular()); });
+      box.appendChild(auf);
+    }
+    return box;
+  }
+
   function zeigeGesendet(mail) {
     var box = document.getElementById('nkHinweis');
     if (!box) return;
@@ -340,7 +408,8 @@
                            : [k.position, k.betrieb, ortLand].filter(Boolean).join(' · ');
           var chips = (lief ? (k.zertifikate || []) : []).concat(k.tags || []);
           var acts = [];
-          if (k.whatsapp && k.id !== session.user.id) acts.push(el('a', { class: 'nzBtn', href: waLink(k.whatsapp, title), target: '_blank', rel: 'noopener', text: 'Per WhatsApp schreiben' }));
+          if (k.id !== session.user.id && window.NETCOOK_CHAT) acts.push(window.NETCOOK_CHAT.knopf(k.id, 'Nachricht schreiben'));
+          if (k.whatsapp && k.id !== session.user.id) acts.push(el('a', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', href: waLink(k.whatsapp, title), target: '_blank', rel: 'noopener', text: 'WhatsApp' }));
           if (lief && /^https:\/\//.test(k.website || '')) acts.push(el('a', { class: 'nzBtn', href: k.website, target: '_blank', rel: 'noopener nofollow', text: 'Website' }));
           card.appendChild(el('div', { class: 'nz' }, [
             el('div', { class: 'n1' }, [title, ' ', k.id === session.user.id ? el('span', { class: 'tg', text: 'Du' }) : null, lief && k.gruendungspartner && window.NETCOOK_EINLADEN ? window.NETCOOK_EINLADEN.abzeichen() : null]),

@@ -106,6 +106,7 @@
     k.appendChild(el('div', { class: 'n2', text: 'Online seit ' + datum(j.created_at) + ' · läuft bis ' + datum(j.aktiv_bis) }));
     var acts = el('div', { class: 'nzActs' });
     var betreff = (j.art === 'angebot' ? 'Bewerbung: ' : 'Ihr Stellengesuch: ') + j.titel + ' (Netcook)';
+    if (!eigen && window.NETCOOK_CHAT) { var ck = window.NETCOOK_CHAT.knopf(j.autor, 'Nachricht'); if (ck) acts.appendChild(ck); }
     if (j.kontakt_whatsapp) acts.appendChild(el('a', { class: 'nzBtn', href: 'https://wa.me/' + j.kontakt_whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent('Hallo, ich habe Ihre Anzeige auf Netcook gesehen: ' + j.titel), target: '_blank', rel: 'noopener', text: 'WhatsApp' }));
     if (j.kontakt_email) acts.appendChild(el('a', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', href: 'mailto:' + j.kontakt_email + '?subject=' + encodeURIComponent(betreff), text: 'E-Mail' }));
     if (eigen) {

@@ -1,0 +1,6 @@
+-- NETCOOK · Version 16: Chat (Migrationen chat, chat_trigger_fix, messung_nachricht)
+-- unterhaltungen: genau eine pro Paar (a < b), Gelesen- und Blockiert-Status je Seite; Teilnehmer ändern nur ihren eigenen Status (Trigger).
+-- nachrichten: lesen nur die beiden Teilnehmer, schreiben nur ohne Blockierung; nicht änderbar, nicht löschbar (außer mit dem Konto).
+-- Realtime: Tabellen in der Publikation supabase_realtime (RLS gilt auch dort).
+-- meldungen: neue Art 'chat' (Ziel = Profil der gemeldeten Person); Admins können Nachrichten nicht lesen.
+-- Passwort-Anmeldung: Supabase Auth (E-Mail + Passwort), optional nach dem ersten Code; user_metadata.hat_passwort.
