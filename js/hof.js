@@ -52,7 +52,7 @@
   /* ---------- Startseite: Teaser ---------- */
   var teaserBox = el('div', { class: 'card pad hofTeaser', id: 'hofTeaser', hidden: 'hidden' });
   var start = document.getElementById('v-start');
-  if (start) { var erste = start.querySelector('.card'); if (erste && erste.nextSibling) start.insertBefore(teaserBox, erste.nextSibling); else start.appendChild(teaserBox); }
+  if (start) { var erste = start.querySelector(':scope > .card'); if (erste) erste.after(teaserBox); else start.appendChild(teaserBox); }
   function teaser() {
     clear(teaserBox);
     var sichtbar = folgen.filter(function (f) { return f.veroeffentlicht; });

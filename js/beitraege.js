@@ -288,7 +288,7 @@
     var nr = ++ladeNr;
     liste.appendChild(el('p', { class: 'subT', text: 'Lade …' }));
     N.abfrage(function () {
-      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,restaurant,restaurant_url,bilder,created_at,profiles(name,betrieb,rolle)')
+      var q = N.sb.from('beitraege').select('id,autor,art,titel,text,zutaten,zubereitung,portionen,tags,quelle,restaurant,restaurant_url,bilder,created_at,entwurf,redaktion,allergene,profiles(name,betrieb,rolle)')
         .order('created_at', { ascending: false }).limit(50);
       if (filter !== 'alle') q = q.eq('art', filter);
       if (suche) q = q.textSearch('suche', suche, { type: 'websearch', config: 'german' });
@@ -305,10 +305,10 @@
   function karte(b) {
     var ich = N.session() && b.autor === N.session().user.id;
     var pr = b.profiles;
-    var autor = ich ? 'Du' : (pr ? (pr.rolle === 'lieferant' ? (pr.betrieb || pr.name) : pr.name) : '') || 'Mitglied';
+    var autor = b.redaktion ? 'Netcook Küche' : (ich ? 'Du' : (pr ? (pr.rolle === 'lieferant' ? (pr.betrieb || pr.name) : pr.name) : '') || 'Mitglied');
     var istOffen = !!offen[b.id];
     var k = el('article', { class: 'nz bKarte' });
-    k.appendChild(el('p', { class: 'eyebrow', text: b.art === 'rezept' ? 'Rezept' : 'Idee' }));
+    k.appendChild(el('p', { class: 'eyebrow', text: (b.art === 'rezept' ? 'Rezept' : 'Idee') + (b.entwurf ? ' · Entwurf – nur für dich sichtbar' : '') }));
     var titelBtn = el('button', { class: 'bTitel', 'aria-expanded': String(istOffen), text: b.titel,
       onclick: function () { offen[b.id] = !istOffen; k.replaceWith(karte(b)); } });
     k.appendChild(el('h3', { class: 'n1', style: 'margin:0' }, [titelBtn]));
@@ -349,6 +349,7 @@
       var host = ''; try { host = web ? new URL(b.quelle).hostname.replace(/^www\./, '') : ''; } catch (e) {}
       k.appendChild(el('div', { class: 'n2', style: 'font-size:.85rem' }, ['Quelle: ', web ? el('a', { href: b.quelle, target: '_blank', rel: 'noopener nofollow ugc', text: host || b.quelle }) : b.quelle.replace(/^(Buch|Foto): /, '')]));
     }
+    if (istOffen && b.allergene && b.allergene.length) k.appendChild(el('div', { class: 'n2', title: 'Allergenkennzeichnung nach österreichischem Codex (A–R)', text: 'Allergene: ' + b.allergene.join(', ') }));
     if (b.tags && b.tags.length) k.appendChild(el('div', { class: 'tags' }, b.tags.map(function (t) {
       return el('button', { class: 'tg', text: t, 'aria-label': 'Nach ' + t + ' suchen', onclick: function () { sucheInput.value = t; suche = t; laden(); } });
     })));
@@ -361,6 +362,13 @@
           acts.appendChild(el('button', { class: 'nzBtn', style: 'background:#9B3B26;border-color:#9B3B26;color:#fff', text: 'Ja, löschen', onclick: function () { loeschen(b); } }));
           acts.appendChild(el('button', { class: 'nzBtn', style: 'background:transparent;color:var(--green)', text: 'Abbrechen', onclick: function () { loeschFrage = null; k.replaceWith(karte(b)); } }));
         } else {
+          if (b.entwurf) acts.appendChild(el('button', { class: 'nzBtn', text: 'Veröffentlichen', onclick: function (ev) {
+            ev.currentTarget.disabled = true;
+            N.abfrage(function () { return N.sb.from('beitraege').update({ entwurf: false, created_at: new Date().toISOString() }).eq('id', b.id); }).then(function (r) {
+              if (r.error) { say('Veröffentlichen fehlgeschlagen'); return; }
+              b.entwurf = false; say('Veröffentlicht ✓'); k.replaceWith(karte(b));
+            });
+          } }));
           acts.appendChild(el('button', { class: 'nzBtn', style: 'background:transparent;color:#9B3B26;border-color:#9B3B26', text: 'Löschen', onclick: function () { loeschFrage = b.id; k.replaceWith(karte(b)); } }));
         }
       } else if (meldeOffen === b.id) {

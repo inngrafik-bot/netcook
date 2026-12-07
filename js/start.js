@@ -35,7 +35,7 @@
     Promise.all([
       anzahl('profiles', { sichtbar: true, rolle: 'koch' }),
       anzahl('profiles', { sichtbar: true, rolle: 'lieferant' }),
-      anzahl('beitraege')
+      anzahl('beitraege', { entwurf: false })
     ]).then(function (w) {
       clear(zahlen);
       [[w[0], 'Köche', 'netz'], [w[1], 'Lieferanten', 'netz'], [w[2], 'Rezepte & Ideen', 'rezepte']].forEach(function (z) {
@@ -46,13 +46,13 @@
       });
     });
     N.abfrage(function () {
-      return N.sb.from('beitraege').select('id,art,titel,created_at,profiles(name,betrieb,rolle)').order('created_at', { ascending: false }).limit(3);
+      return N.sb.from('beitraege').select('id,art,titel,created_at,redaktion,profiles(name,betrieb,rolle)').eq('entwurf', false).order('created_at', { ascending: false }).limit(3);
     }).then(function (r) {
       if (r.error || !r.data || !r.data.length) return;
       clear(neuListe);
       var ul = el('ul', { class: 'links' });
       r.data.forEach(function (b) {
-        var p = b.profiles, wer = p ? (p.rolle === 'lieferant' ? (p.betrieb || p.name) : p.name) : '';
+        var p = b.profiles, wer = b.redaktion ? 'Netcook Küche' : (p ? (p.rolle === 'lieferant' ? (p.betrieb || p.name) : p.name) : '');
         ul.appendChild(el('li', {}, [el('button', { type: 'button', onclick: function () { window.go('rezepte'); } }, [
           el('span', { class: 'lt' }, [b.titel, el('span', { class: 'ls', text: (b.art === 'rezept' ? 'Rezept' : 'Idee') + (wer ? ' · ' + wer : '') })])
         ])]));
